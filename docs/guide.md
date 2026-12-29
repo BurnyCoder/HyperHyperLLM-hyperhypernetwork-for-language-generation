@@ -4,7 +4,7 @@ Run from the root of a clone. Use [uv](https://docs.astral.sh/uv/) with Python 3
 
 ## Read the comparison
 
-The [opening table](../README.md#results-across-three-training-seeds) compares the same decoder size and story exposure at the registered learning rate. In the [explorer](https://burnycoder.github.io/HyperHyperLLM-hyperhypernetwork-for-language-generation/), select a seed to see an individual training run. The matched direct Transformer starts from the same decoder weights as HyperHyperLLM. Lower loss means the model assigned more probability to the actual next tokens.
+The [opening table](../README.md#results-across-three-training-seeds) compares the same decoder size and story exposure at the registered learning rate. In the [explorer](https://burnycoder.github.io/HyperHyperLLM-hyperhypernetwork-for-language-generation/), select a seed to see an individual training run. The matched direct Transformer was designed to start from HyperHyperLLM’s initial decoder. See the [limits of verifying matching](../reports/reviews/archive-methods.md#initial-conditions-and-learning). Lower loss means higher geometric mean probability assigned to the actual next tokens.
 
 The [paired story intervals](../results/analysis.json) hold the fitted models fixed. The separate paired t-intervals summarize variation in the three seed differences. They have only two degrees of freedom. Neither interval accounts for choosing a follow-up question after inspecting test results.
 
@@ -18,11 +18,10 @@ Use a dedicated clean checkout and a fresh PowerShell session. [Hide all CUDA de
 $env:CUDA_VISIBLE_DEVICES = '-1'
 $env:HH_RESULTS = 'results'
 $env:OPENBLAS_NUM_THREADS = '1'
-uv run --no-sync python scripts/verify_archive_statistics.py
-uv run --no-sync hyperhyperllm report
+uv run --no-sync python scripts/archive_review.py --rebuild
 ```
 
-The [first command in Python](../scripts/verify_archive_statistics.py) recomputes statistics from archived score arrays and checks them against the published analysis before writing [a separate record](../results/archive-statistics.json). Run it before regenerating the report. The [report command](../src/hyperhyperllm/report.py) uses archived results only and rewrites tracked analysis, figures, the paper, README, reports and website data. Neither command runs a model. No prepared corpus or checkpoint is required.
+Use a full Git clone for the [review command](../scripts/archive_review.py). It first [recomputes statistics](../scripts/verify_archive_statistics.py) and checks them against the published analysis before writing [a separate record](../results/archive-statistics.json). It refreshes the methods and sensitivity checks, [regenerates](../src/hyperhyperllm/report.py) tracked analysis, figures, paper, README, reports and website data, then verifies chronology and publication coverage. No model runs. The overlap table uses the [saved split check](../results/archive-data.json). Its [optional reconstruction](../reports/reviews/archive-data.md#reproduce-the-checks) needs the original shards and tokenizer. For arithmetic alone, run `uv run --no-sync python scripts/verify_archive_statistics.py`.
 
 This verifies the arithmetic conditional on the archived scores. The arrays do not contain individual token predictions or story IDs. Matching recorded hashes and counts cannot independently confirm the original token masks or data separation. Close this shell before starting a fresh training reproduction.
 

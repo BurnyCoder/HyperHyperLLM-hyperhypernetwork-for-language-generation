@@ -60,6 +60,6 @@ def summary(record, root=""):
         record["overlap"] + f" [Data check]({root}reports/reviews/archive-data.md)",
         record["selection"] + f" [Resampling results]({root}results/archive-sensitivity.json)",
         record["starts"] + f" [Methods check]({root}reports/reviews/archive-methods.md)",
-        f"These are exploratory checks of saved results. No model was run. "
-        f"[Independent review and limitations]({root}reports/reviews/archive-review.md)",
+        (f"These are exploratory checks of saved results. No model was run. "
+        f"[Independent review and limitations]({root}reports/reviews/archive-review.md)"),
     ]) + "\n\n"
