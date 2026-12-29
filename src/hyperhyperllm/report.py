@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from .study import ROOT, DESIGN, RUNS, ORDER, RESULTS, name, read, save, now, groups, registered, unresolved
 from .analysis import ARM_LABELS, T975, analyze, extension, needed, tuning
-from . import crossover, evidence_motion, readme
+from . import archive, crossover, evidence_motion, readme
 from .reporting import (baseline_summary, comparison_label, completion, headline,
                         endpoint_table, costs, load_audit, resource_ranges, seed_interval, seed_table,
                         tuning_section)
@@ -254,7 +254,7 @@ def seed_details(rows, comparisons):
     return "\n".join(lines)+"\n\n"
 
 
-def documentation(runs,comparisons,preservation,plots,assignments,interventions,tuned=None,audit=None):
+def documentation(runs,comparisons,preservation,plots,assignments,interventions,tuned=None,audit=None,checks=None):
     """All experiment numbers originate in public JSON or design.json."""
     train=[r for r in runs if "train" in r]
     done=[r for r in runs if "eval" in r]
@@ -262,8 +262,6 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
     chosen=[r for r in runs if (not r.get("large") or "train" in r) and registered(r)]
     num=sum(len(r.get("eval",{}).get("endpoints",{})) for r in chosen if not r.get("large"))
     planned=sum(len(groups(r)) for r in chosen if not r.get("large"))
-    t=sum(r["train"]["seconds"] for r in train)
-    e=sum(r["eval"]["seconds"] for r in done)
     pending=[DESIGN["profiles"][r["profile"]] for r in chosen if "train" not in r]
     train=[r for r in train if registered(r)]
     done=[r for r in done if registered(r)]
@@ -310,7 +308,7 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
         config=json.dumps(RUNS[rid],indent=2)
         # Link the document that registered this run (keyed on the fields each amendment introduced).
         protocol=("amendment-tuning-extension.md" if RUNS[rid].get("extension") else
-                  "amendment-tuning.md" if RUNS[rid].get("tuning") else
+                  "amendment-tuning.md" if RUNS[rid].get("tuning") or RUNS[rid].get("check") else
                   "amendment-initialization.md" if {"code_seed","code_roll"} & RUNS[rid].keys() else
                   "preregistration.md")
         entry=(f"# {rid} · {r['name']}\n\n[Protocol](../../{protocol}) · "
@@ -349,7 +347,7 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
     inference="\n".join(contrasts) if comparisons else "Waiting for matched held-out scores."
     if preservation:
         inference+="\n\nFunctional preservation across known checkpoints — "+preservation["verdict"]+". See the [paired estimates](../results/analysis.json)."
-    warning="\n\nNegative differences favor the first model. Intervals describe variation across stories conditional on the trained checkpoints. Single-seed results are preliminary. Accuracy is a fraction. GPU and CPU are sampled means. Memory is the measured peak, with VRAM from the PyTorch allocator.\n\n"
+    warning="\n\nNegative differences favor the first model. Story intervals hold the fits fixed. The separate seed t-intervals reflect three paired fits on the same test panel. Single-seed results are preliminary. Accuracy is a fraction. GPU and CPU are sampled means. Memory is the measured peak, with VRAM from the PyTorch allocator.\n\n"
     by_id={r["id"]:r for r in runs}
     result = baseline_summary(by_id, comparisons, tuned)
     def lead(prefix=""):
@@ -362,7 +360,7 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
             text += result["reversal"] + f" [Learning-rate comparison]({prefix}reviews/10-sensitivity.md)\n\n"
         return text
 
-    body=lead()+headline(comparisons)+summary+costs(runs)+seed_table(by_id, comparisons, "../results")+inference+warning
+    body=lead()+headline(comparisons)+summary+archive.summary(checks, "../")+costs(runs)+seed_table(by_id, comparisons, "../results")+inference+warning
     body+=tuning_section(tuned or {}, "../results", "amendment-tuning.md", "../docs/tuning.png")+("\n\n" if tuned else "")
     if len(done)==len(chosen) and len(comparisons)==7 and all(r["seeds"]==[0,1,2] for r in comparisons):
         body+="[Final review and limitations](reviews/11-final.md) · [Independent scientific audit](reviews/16-independent-audit.md)\n\n"
@@ -395,7 +393,7 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
     contrast+=f"mean ± {T975[2]:.3f}·SD/√3, so it includes variation from training [(NIST t-table)](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm). "
     contrast+="The registered verdict uses the story interval only."
     page=readme.render(by_id, comparisons, assignments, preservation,
-                       plots,summary+costs(runs),contrast,panel,interventions,tuned,audit)
+                       plots,summary+costs(runs),contrast,panel,interventions,tuned,audit,archive.summary(checks).strip())
     (ROOT/"README.md").write_text(page,encoding="utf-8")
 
 
@@ -420,10 +418,10 @@ def report():
     study=dict(updated=now(),runs=runs,order=ORDER,profiles=DESIGN["profiles"],comparisons=display,
                preservation=preservation,interventions=interventions,figures=plots,
                initialization=read(RESULTS/"initialization.json"),assignments=assignments,tuning=tuned,
-               audit=audit)
+               audit=audit, archive=archive.evidence())
     study["baseline"]=baseline_summary({r["id"]:r for r in runs}, comparisons, tuned)
     study["motion"]=evidence_motion.render(study,DOC)
     save(DOC/"study.json",study)
-    documentation(runs,comparisons,preservation,plots,assignments,interventions,tuned,audit)
+    documentation(runs,comparisons,preservation,plots,assignments,interventions,tuned,audit,study["archive"])
     render(study)
     return study

@@ -94,7 +94,9 @@ function chart(host, history = [], metric = "loss") {
   const keyBar = node("div", null, "key");
   keyBar.append(node("span", metric[0].toUpperCase()+metric.slice(1).replaceAll("_", " ")+" by step"));
   for (const [key, name, color] of series) {
-    const valid = points.filter(p => finite(p[key]));
+    // train.py duplicates the initial development measurement in the training fields.
+    const valid = points.filter(p => finite(p[key]) &&
+      !(key === metric && p.step === 0 && finite(p["dev_" + metric])));
     if (!valid.length) continue;
     const line = valid.map(p => x(p.step) + "," + y(p[key])).join(" ");
     svg.append(svgEl("polyline", { points:line, stroke:color, "stroke-width":2.4, fill:"none", "stroke-linejoin":"round" }));
@@ -128,11 +130,13 @@ function runDetail(run) {
       const endpoints = node("details");
       endpoints.append(node("summary", "Evaluation endpoints and controls"));
       for (const [label, m] of Object.entries(ev.endpoints)) {
-        const diff = study.interventions?.[run.id + "-" + label];
+        const key = run.id + "-" + label;
+        const diff = study.interventions?.[key] ?? study.tuning?.extension?.swaps?.[key] ?? study.tuning?.swaps?.[key];
+        const unit = /^E(11|18|23)\./.test(label) ? "donor-pair" : "story";
         endpoints.append(node("div", label, "label"), measures(finite(m.nll)
           ? [["NLL", number(m.nll, 5)], ["Accuracy", pct(m.accuracy)]]
           : [["Tokens / second", number(m.tokens_per_second)]]));
-        if (diff) endpoints.append(node("p", "Change in NLL " + number(diff.delta,5) + " · 95% interval [" + number(diff.low,5) + ", " + number(diff.high,5) + "]", "small"));
+        if (diff) endpoints.append(node("p", "Change in NLL " + number(diff.delta,5) + " · 95% " + unit + " interval [" + number(diff.low,5) + ", " + number(diff.high,5) + "]", "small"));
       }
       const source = node("a", "Endpoint definitions ↗");
       source.href = "https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/runs.md";
@@ -494,12 +498,18 @@ async function loadStudy() {
     if (!Array.isArray(data.runs)) throw new Error("Missing run records");
     if (study && study.updated === data.updated) return;
     study = data;
+    for (const key of ["overlap", "selection", "starts", "seed"]) {
+      $("archive-" + key).textContent = study.archive?.[key] || "";
+    }
+    $("archive").hidden = !study.archive?.overlap;
     const order = study.order || [];
     function rank(r) {
       const n = order.indexOf(r.large && order.includes("L") ? "L" : r.id);
       return n < 0 ? order.length : n;
     }
-    runs = [...study.runs].sort((a,b) => rank(a)-rank(b));
+    // Include the early repeat (146) and preserve scheduled order for unstarted runs.
+    const started = r => Date.parse(r.train?.started) || Infinity;
+    runs = [...study.runs].sort((a,b) => started(a) - started(b) || rank(a) - rank(b));
     const scheduled = runs.filter(r => !r.large && r.status !== "not needed");  // extension rung-2 rule
     const evaluated = scheduled.filter(r => r.status === "evaluated").length;
     $("progress").replaceChildren(node("b", evaluated + " / " + scheduled.length), " evaluated");

@@ -59,6 +59,7 @@ class _Page(Canvas):
         self.interventions = study.get("interventions", {})
         self.tuning = study.get("tuning") or {}
         self.audit = study.get("audit") or {}
+        self.archive = study.get("archive") or {}
         mandatory = [r for r in self.runs.values() if not r.get("large") and not r.get("tuning")
                      and "check" not in r]
         done = sum(r["status"] == "evaluated" for r in mandatory)
@@ -186,9 +187,8 @@ def _context(p):
     prompt, token = swap_range(p.interventions, "E11"), swap_range(p.interventions, "E18")
     if not prompt:
         return ""
-    text = (f"At 0.001, swapping prompts between stories changed loss by at most {prompt['high']:+.4f} nats "
-            "per token, so prompt-conditioned decoders were nearly static at that rate (prompt dependence "
-            "grew at tuned rates, Section 4.1)")
+    text = (f"At 0.001, swapping prompts for chunked two-generator models raised mean loss by at most "
+            f"{prompt['high']:+.4f} nats per token (larger effects at tuned rates, Section 4.1)")
     if token:
         text += f"; per-token swaps raised it by {token['low']:+.2f} to {token['high']:+.2f}"
     return text + ". "
@@ -313,7 +313,7 @@ def _protocol(p):
     p.heading(453, "3.2    Preregistered analysis")
     p.body(476, "Pool token losses within each model. Average paired two-minus-one differences "
            "equally across the three training seeds. The primary contrast uses prompt conditioning. "
-           f"A secondary contrast averages the three conditioning schedules. Resample stories in pairs "
+           f"A secondary contrast averages the three conditioning schedules. Resample stories jointly across fits "
            f"[{_cite('https://aclanthology.org/W04-3250/')}] 10,000 times with replacement, recomputing token-weighted ratios. The percentile "
            "95% bounds support improvement if both are negative, contradict it if both are "
            "positive and otherwise leave it unresolved. Swaps resample donor pairs [1].")
@@ -450,9 +450,9 @@ def _main_results(p):
 
 
 def _dense_sentence(p):
-    """Adam bounds steps in the optimized parameters, not in the decoder weights they produce [19]."""
+    """Distinguish a step on root parameters from the induced change in decoder weights."""
     h3 = p.tuning.get("hypotheses", {}).get("H3")
-    base = "Adam bounds steps in the optimized parameters, not in the decoder weights they produce [19]"
+    base = f"AdamW updates the root parameters [19, {_cite('1711.05101')}]. Decoder changes depend on the generator"
     if not h3:
         return base + ", so a shared rate gives each parameterization a different effective step size. "
     text = base + (f". Tuned direct decoders ({h3['direct_tuned']:.4f}) beat the dense one-generator model at "
@@ -472,7 +472,7 @@ def _start_sentence(p):
     if not all(v > 0 for v in gap):
         return ""
     bisect = ((getattr(p, "audit", None) or {}).get("v1b_paradox_resolution") or {}).get("bisect_200step") or {}
-    note = " (absent after 200 steps on fresh seeds 100–111; Appendix F.2)" if "s100_111_200step_lr001" in bisect else ""
+    note = " (the early gap did not replicate at 200 steps on seeds 100–111, Appendix F.2)" if "s100_111_200step_lr001" in bisect else ""
     return (f"Starting weights alone moved direct decoders by {min(gap):.3f}–{max(gap):.3f} nats on each registered "
             f"seed at 0.001{note}. ")
 
@@ -498,10 +498,10 @@ def _tuning(p):
         return
     p.header("Learning-rate tuning")
     p.heading(76, "4.1    Equal learning-rate tuning (registered amendment)")
-    y = p.body(100, "Every arm received the same search over peak learning rates "
-               f"{', '.join(f'{x:g}' for x in t['grid']['primary'])} on seeds 0–2, with all other settings "
-               "unchanged. Each arm's rate minimized mean NLL on 512 development stories. Test NLL was "
-               f"computed for every cell for transparency, as registered, but never entered the selection [20, 21]. {grid_status(t['cells'])} "
+    y = p.body(100, "The four primary arms tried peak rates "
+               f"{', '.join(f'{x:g}' for x in t['grid']['primary'])} on seeds 0–2. "
+               "Selection used mean NLL on 512 development stories, favoring lower rates within 0.0001. "
+               f"Test scores were available but excluded from this rule [20, 21]. {grid_status(t['cells'])} "
                + ("Circles mark selections in this grid; squares mark selections after the extension in "
                   "Section 4.2, whose rates are shaded." if t.get("extension") else "Circles mark selected rates."),
                size=9.6)
@@ -604,10 +604,10 @@ def _extension_reading(t, g):
             before, after = t["arms"]["primary"][arm]["test"], g["arms"]["primary"][arm]["test"]
             parts.append(f"The {ARM_NAMES[arm]} arm moved from {old['lr']:g} to {new['lr']:g} by a development "
                          f"margin of {margin:.5f} nats, just past the 0.0001 tie rule; its test NLL changed by "
-                         f"{after - before:+.4f}, so the two rates are practically tied.")
+                         f"{after - before:+.4f}. No equivalence margin was specified.")
     if gap := _dense_gap(g):
         dense, direct0 = gap
-        parts.append(f"On seed 0, with both arms at interior optima, the dense one-generator model scored "
+        parts.append(f"On seed 0, with both selections inside the grid, the dense one-generator model scored "
                      f"{dense:.4f} against {direct0:.4f} for direct ({direct0 - dense:.4f} nats; "
                      "one seed, no interval).")
     return " ".join(parts)
@@ -624,8 +624,8 @@ def _extension(p):
     skipped = sorted((k for k, v in g.get("needed", {}).items() if v is False), key=int)
     y = p.body(100, "Six arms selected the largest rate of Section 4.1. A second registration, pushed before "
                "its runs, doubled each of their rates once and a second time only if the arm then selected "
-               "the new rate. Selection, bootstrap and seed intervals are unchanged. The two-generator arms "
-               "already had a rate above their optimum and received no new runs. "
+               "the new rate. Selection and interval methods are unchanged. Only the chunked prompt and "
+               "static two-generator arms received no new runs. "
                + grid_status(g["cells"])
                + (f" Runs {', '.join(skipped)} were not needed under the rung-2 rule." if skipped else ""),
                size=9.6)
@@ -1029,9 +1029,8 @@ def _verification(p):
     p.header("Appendix F.2   /   Independent verification")
     p.heading(76, "F.2    Independent scientific audit and verification experiments")
     off, claims = p.audit.get("offline") or {}, p.audit.get("claims") or {}
-    lead = ("An independent audit re-checked the records and ran exploratory GPU verification experiments "
-            f"({p.audit.get('gpu_minutes_used', 0):.1f} GPU-min). These runs were not preregistered; one fit or "
-            "three seeds each.")
+    lead = ("An earlier audit reported exploratory GPU experiments "
+            f"({p.audit.get('gpu_minutes_used', 0):.1f} GPU-min). These follow-ups were not preregistered.")
     if claims:
         lead += (f" A later CPU-only fact-check recomputed {claims['checks']} published numbers from the per-story "
                  f"loss files with SciPy and found {claims['discrepancies']} discrepancies.")
@@ -1045,6 +1044,33 @@ def _verification(p):
     p.showPage()
 
 
+def _archive_checks(p):
+    """Keep archived reanalysis separate from earlier experiments and original decision rules."""
+    if not p.archive:
+        return
+    p.header("Appendix G   /   Archived evidence")
+    p.heading(76, "G    What changes under additional checks?")
+    y = p.body(101, "We recalculated the registered comparisons from saved scores. The checks below "
+               "are retrospective. They do not change the original test population or decision rule. "
+               "We used the CPU for data and statistical checks without running a model.", size=10)
+    for key, title in (("seed", "Variation across stories and seeds"),
+                       ("overlap", "Shared passages in training and evaluation"),
+                       ("selection", "How stable was the choice of learning rate?"),
+                       ("starts", "Limits on matching the initial weights")):
+        p.label(48, y + 15, title, 11, "Bold", TEAL)
+        y = p.body(y + 34, p.archive[key], size=9.8)
+    y = p.body(y+8, "Search decisions used development losses, but prior test results informed the follow-up "
+               "design. Resampling keeps the tried rates fixed. It cannot reproduce a new search, verify "
+               "checkpoint outputs or establish performance on another domain.", size=9.8)
+    if y > 632:
+        raise ValueError(f"Archive appendix overflow at {y}")
+    p.source(654, "Verification procedures, limitations and linked evidence  ↗", REPO+"reports/reviews/archive-review.md")
+    p.source(672, "Data reconstruction and overlap definitions  ↗", REPO+"reports/reviews/archive-data.md")
+    p.source(690, "Bouthillier et al. Accounting for Variance in Machine Learning Benchmarks  ↗", "https://arxiv.org/abs/2103.03098")
+    p.source(708, "Dwork et al. Generalization in Adaptive Data Analysis and Holdout Reuse  ↗", "https://arxiv.org/abs/1506.02629")
+    p.showPage()
+
+
 def _discussion(p):
     """Section 5 discussion, limitations, conclusion and AI statement on a clean uncrowded page."""
     p.header("Discussion and conclusion")
@@ -1053,7 +1079,7 @@ def _discussion(p):
             r["seeds"] == [0, 1, 2] and r["minimum"] > 0 for r in p.comparisons) and len(p.comparisons) == 7:
         tuned = {c["name"]: c for c in p.tuning.get("contrasts", [])}.get("Tuned prompt")
         grown = p.tuning.get("extension", {}).get("hypotheses", {}).get("P1", {}).get("holds")
-        held = (" It also held after equal learning-rate tuning on development stories " +
+        held = (" The two-generator arm also had higher mean loss after development-set tuning " +
                 ("and an upward grid extension (Sections 4.1–4.2) [20, 21]." if grown else "(Section 4.1) [20, 21].")
                 if tuned and tuned["verdict"] == "contradicts lower NLL" else
                 " This holds at the registered rate, which every arm shared without per-arm tuning [20, 21].")
@@ -1158,9 +1184,9 @@ def _references(p):
         p.source(90 + 14.5 * i, f"[{i:02d}]   {title}  ↗", url)
     y = 90 + 14.5 * len(REFS) + 22
     off = p.audit.get("offline") or {}
-    y = p.body(y, "Reproducibility: uv sync --frozen and uv run hyperhyperllm report rebuild every table, "
-               "plot, public web snapshot and this PDF from archived measurement records."
-               + (f" The audit verified {off['checkpoints']} evaluated checkpoints and {off['dev_records']} development "
+    y = p.body(y, "After uv sync --frozen, uv run hyperhyperllm report builds the results tables, "
+               "plots, web data and PDF from saved records. UI screenshots are historical."
+               + (f" An earlier review reported checking {off['checkpoints']} evaluated checkpoints and {off['dev_records']} development "
                   "scores against their SHA-256 lineage digests (Appendix F.2)." if off else ""), size=9.2)
     p.heading(y + 12, "AI statement")
     y = p.body(y + 32, "Codex wrote the original codebase and paper. Claude Code (Anthropic) performed earlier "
@@ -1188,7 +1214,7 @@ def _graphic(study, poster):
     _arm_table(p, 253)
     p.label(48, 379, _finding(p), 10, "Bold", PURPLE, 516)
     tuned_rows = p.tuning.get("contrasts", [])
-    sweep_note = ("Ranking held after equal dev-set rate tuning."
+    sweep_note = ("Two generators also trailed after tuning."
                   if len(tuned_rows) == 3 and all(c["verdict"] == "contradicts lower NLL" for c in tuned_rows)
                   else "Baselines had no rate sweep.")
     p.label(48, 395, f"Lower NLL is better. Intervals condition on these fits. Compute differs. {sweep_note}",
@@ -1226,7 +1252,7 @@ def render(study):
     Path("docs").mkdir(exist_ok=True)
     p = _Page("reports/paper.pdf", 792, study)
     for section in (_intro, _methods, _protocol, _main_results, _tuning, _extension, _results, _samples, _appendix,
-                    _estimates, _interventions, _controls, _assignment_results, _audit_appendix, _verification, _discussion, _references):
+                    _estimates, _interventions, _controls, _assignment_results, _audit_appendix, _verification, _archive_checks, _discussion, _references):
         section(p)
     p.save()
     _graphic(study, True)

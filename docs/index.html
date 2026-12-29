@@ -132,7 +132,7 @@
       </div>
       <div class="explorer">
         <div class="panel ledger">
-          <div class="row"><strong id="run-count" aria-live="polite">Runs</strong><span class="small">In execution order</span></div>
+          <div class="row"><strong id="run-count" aria-live="polite">Runs</strong><span class="small">By training start</span></div>
           <div id="run-list" role="group" aria-label="Choose a run"></div>
         </div>
         <article class="panel" id="run" aria-label="Selected run"></article>
@@ -150,8 +150,14 @@
         <div id="bars"></div>
         <p id="metric-note" class="small"></p>
         <h3>Paired effects</h3>
-        <p>A negative loss difference favors two generators over the named baseline. Unless specified, the baseline has one generator. Each interval describes uncertainty across stories for these fitted checkpoints. Training seeds are a separate source of variation.</p>
+        <p>A negative loss difference favors two generators over the named baseline. Unless specified, the baseline has one generator. Whiskers represent uncertainty over stories for these checkpoints. The separate seed t-intervals describe variation across paired training runs.</p>
         <div id="comparisons"></div>
+        <section id="archive" hidden>
+          <h3>What the archived scores establish</h3>
+          <p id="archive-seed"></p><p id="archive-overlap"></p>
+          <p id="archive-selection"></p><p id="archive-starts"></p>
+          <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/reviews/archive-review.md">Independent review and evidence ↗</a>
+        </section>
         <section id="tuning-panel" hidden aria-labelledby="tuning-heading">
           <h3 id="tuning-heading">Does the ranking survive equal learning-rate tuning?</h3>
           <p>Every primary arm tried the same five peak learning rates (0.001–0.016) on three seeds, and arms selected at the grid edge were then extended upward. Each arm’s rate was chosen on 512 development stories. Test loss was computed for every cell for transparency, as registered, but never entered the selection. The line “95% seed interval (t, df = 2)” gives the seed-level interval, which includes training variation; the dashed vertical line marks zero. <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/amendment-tuning.md">Registered amendment ↗</a></p>

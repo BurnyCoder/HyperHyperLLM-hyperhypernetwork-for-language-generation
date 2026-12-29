@@ -52,14 +52,14 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
             # Report both 200-step checks: the gap appears on seeds 0-11 and not on fresh seeds 100-111.
             bis_s = (f". After 200 steps at 0.001 the gap was already present on seeds 0–11 "
                      f"({old['mean_direct_minus_matched']:+.4f}, {old['pos_count']}/{old['n']} positive) but not on "
-                     f"12 fresh seeds 100–111 ({new['mean']:+.4f}, {new['pos_count']}/{new['n']}), so it is specific "
-                     "to the seeds used and remains unexplained") if old and new else ""
+                     f"12 fresh seeds 100–111 ({new['mean']:+.4f}, {new['pos_count']}/{new['n']}). The early gap "
+                     "did not replicate there. The full training budget was not tested on that panel") if old and new else ""
             v1_note = (f" Extending this check to seeds 0–11 gave mean Direct − Matched = "
                        f"{c001['mean']:+.4f} (p = {c001['p_two_sided']:.4f}) at 0.001 and "
                        f"{c032['mean']:+.4f} (p = {c032['p_two_sided']:.4f}) at 0.032{bis_s}.")
         lines.append("**Starting values alone moved loss by a similar amount.** The two direct models differ "
-                     "only in their starting weights: the matched draw is the direct draw transformed blockwise by a "
-                     "32×32 orthogonal matrix with the same per-tensor scale. Starting from HyperHyperLLM’s initial "
+                     "in initialization. The matched construction applies a 32×32 orthogonal transform to standardized "
+                     "blocks before applying the same tensor scales and centers. Starting from HyperHyperLLM’s initial "
                      "decoder lowered loss on all three "
                      f"registered seeds at 0.001, by {min(start):.4f} to {max(start):.4f} nats per token.{v1_note} "
                      "Effects of the main comparison’s size can therefore arise from initialization sensitivity. "
@@ -90,8 +90,8 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
             f"{prompt['high']:+.4f} nats per token, raising it on {min(prompt['raised'])/prompt['units']:.0%}–"
             f"{max(prompt['raised'])/prompt['units']:.0%} of pairs"
             + (f" (dense generators at 0.001: at most {dense['high']:+.4f})" if dense else "") +
-            ". So at the registered learning rate the prompt-conditioned decoders were nearly static across "
-            "stories. At higher tuned learning rates prompt dependence grew, by an amount that differed between "
+            ". These small averages do not establish that the generated weights were constant. "
+            "At higher tuned learning rates prompt dependence grew, by an amount that differed between "
             "models and, for the dense two-generator model, between seeds. The decoder still saw the original "
             "text in every swap." + _swap_growth(tuned, audit))
     if preservation.get("verdict") == "contradicted":
@@ -109,7 +109,7 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
         lines.append("**Could we rebuild trained models instead?** After two rounds of [weight reconstruction]"
                      "(#what-survives-reconstruction) at the registered 0.001 learning rate, the models failed "
                      "the prespecified +5% perplexity preservation test. In a post hoc follow-up, shared starting "
-                     "values explained most of the unusually close first-round fits." + v4b_note)
+                     "values improved first-round reconstruction for all three targets in the tested grid." + v4b_note)
     return "\n\n".join(lines)
 
 
@@ -184,9 +184,9 @@ def plain_tuning(tuned):
         depth = "With tuning, HyperHyperLLM beat the single generator."
     else:
         depth = "HyperHyperLLM and the single generator could no longer be told apart."
-    return (text + "So we [gave every model the same chance](#does-the-ranking-survive-equal-learning-rate-tuning): "
-            "each tried the same learning rates, and we picked each model’s best setting on separate practice "
-            f"stories before testing. After this tuning, from best to worst, the order was {ranked}. "
+    return (text + "We then [tried the same learning rates for all four main models](#does-the-ranking-survive-equal-learning-rate-tuning). "
+            "We had already seen test results. The selection rule used only each model’s scores on separate practice "
+            f"stories. In order of average test loss, lowest first, the models were {ranked}. "
             + depth + _plain_extension(tuned, order))
 
 
@@ -246,8 +246,8 @@ def _dense_caveat(rows, interventions, tuned=None, audit=None):
     text = (f"The dense generators trained {ratio:.0f} times as many parameters as the direct model, "
             f"but they still emitted a {decoder:,}-weight decoder of the same shape. ")
     if swap:
-        text += (f"At the registered 0.001 learning rate, swapping their prompts changed loss by at most "
-                 f"{swap['high']:+.4f} nats per token, so the extra parameters were nearly static at 0.001. ")
+        text += (f"At the registered 0.001 learning rate, swapping the dense two-generator inputs raised mean "
+                 f"loss by at most {swap['high']:+.4f} nats per token. This tests prediction sensitivity. ")
     v2 = (audit or {}).get("v2_dense_multiseed") or {}
     v2_s = (audit or {}).get("v2_dense_swaps") or {}
     if v2 and v2.get("seed0_const_prompt_control"):
@@ -285,8 +285,8 @@ def _dense_tuning(tuned):
                    if (c["family"], c["arm"], c["seed"], c["lr"]) == ("primary", "direct", 0, pick))
     one = source["arms"]["dense"]["one"]
     edge = source["selection"]["dense"]["one"]["edge"] and source["selection"]["primary"]["direct"]["edge"]
-    return (f"[Equal learning-rate tuning](#does-the-ranking-survive-equal-learning-rate-tuning) showed that most "
-            f"of the gap came from the shared learning rate. The tuned direct model averaged "
+    return (f"[Equal learning-rate tuning](#does-the-ranking-survive-equal-learning-rate-tuning) closed the gap "
+            f"to the fixed-rate dense baseline. The tuned direct model averaged "
             f"{h3['direct_tuned']:.4f}, below the dense one-generator model’s {h3['dense_one']:.4f} at the "
             f"registered rate (prediction H3 {'held' if h3['holds'] else 'failed'}). The dense generators also "
             f"preferred a higher rate. Tuned on the first seed, the one-generator dense model reached "
@@ -384,7 +384,7 @@ def stage_results(rows, preservation):
     return "\n".join(table)
 
 
-def render(rows,comparisons,assignments,preservation,plots,progress,contrast,resources,interventions=None,tuned=None,audit=None):
+def render(rows,comparisons,assignments,preservation,plots,progress,contrast,resources,interventions=None,tuned=None,audit=None,archive=""):
     """One template owns the layout. Replace named slots once so model text stays literal."""
     interventions = interventions or {}
     template=(ROOT/"templates/README.md.in").read_text(encoding="utf-8")
@@ -410,7 +410,7 @@ def render(rows,comparisons,assignments,preservation,plots,progress,contrast,res
                overview=overview(rows,comparisons,assignments,preservation,interventions,show_primary=not result,tuned=tuned,audit=audit), motion=media,
                progress=progress.strip(), seeds=seed_table(rows, comparisons, include_main=not result).strip(), scorecard=scorecard(rows),
                diagnostics=diag,
-               audit=audit_verification_summary(audit).strip(),
+               audit=audit_verification_summary(audit).strip(), archive=archive,
                contrast=(headline(comparisons)+contrast).strip(),
                examples=examples(rows), preservation=stage_results(rows,preservation),
                assignment=detail.strip(),plots=figures or "Charts pending.",resources=resources,

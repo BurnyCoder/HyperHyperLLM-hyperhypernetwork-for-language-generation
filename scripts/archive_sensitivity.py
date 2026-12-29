@@ -49,12 +49,12 @@ def paired(a, b, counts, draws):
     seeds = diff.sum(axis=1) / counts.sum()
     half = stats.t.ppf(0.975, len(seeds) - 1) * stats.sem(seeds)
     low, high = np.quantile(draws @ diff.mean(axis=0), [0.025, 0.975])
-    return dict(
-        delta=seeds.mean(),
-        seeds=seeds.tolist(),
-        story=[low, high],
-        seed_t=[seeds.mean() - half, seeds.mean() + half],
-    )
+    return {
+        "delta": seeds.mean(),
+        "seeds": seeds.tolist(),
+        "story": [low, high],
+        "seed_t": [seeds.mean() - half, seeds.mean() + half],
+    }
 
 
 def selection(dev_counts, test_counts, test_draws):
@@ -89,13 +89,13 @@ def selection(dev_counts, test_counts, test_draws):
             est = np.vstack([dev.sum(axis=1) / dev_counts.sum(), draws @ dev.T])
             best = (est <= est.min(axis=1, keepdims=True) + 0.0001).argmax(axis=1)
             lr = rates[best[0]]
-            result[arm] = dict(
-                selected=lr,
-                development_means=dict(zip(rates, est[0])),
-                selections=dict(
+            result[arm] = {
+                "selected": lr,
+                "development_means": dict(zip(rates, est[0])),
+                "selections": dict(
                     zip(rates, np.bincount(best[1:], minlength=len(rates)).tolist())
                 ),
-            )
+            }
             selected[arm] = [
                 scores(panels[arm][lr][s] / label, test_counts) for s in range(3)
             ]
@@ -126,20 +126,20 @@ def followups(counts):
     direct, matched = panel([120, 124, 128]), panel([121, 125, 129])
     extended = panel([148, 151, 154])
     dense = {i: panel([159 - i, f"dense_L{i}_s1", f"dense_L{i}_s2"]) for i in [1, 2]}
-    comparisons = dict(
-        prompt=(original, panel([4, 8, 12])),
-        direct=(original, panel([2, 6, 10])),
-        matched=(original, panel([3, 7, 11])),
-        tuned=(tuned, panel([119, 123, 127])),
-        tuned_direct=(tuned, direct),
-        tuned_matched=(tuned, matched),
-        extended_direct=(tuned, extended),
-        direct_rate=(extended, direct),
-        dense=(dense[2], dense[1]),
-        dense_one_direct=(dense[1], direct),
-        direct_minus_matched=(direct, matched),
-        extended_direct_minus_matched=(extended, matched),
-    )
+    comparisons = {
+        "prompt": (original, panel([4, 8, 12])),
+        "direct": (original, panel([2, 6, 10])),
+        "matched": (original, panel([3, 7, 11])),
+        "tuned": (tuned, panel([119, 123, 127])),
+        "tuned_direct": (tuned, direct),
+        "tuned_matched": (tuned, matched),
+        "extended_direct": (tuned, extended),
+        "direct_rate": (extended, direct),
+        "dense": (dense[2], dense[1]),
+        "dense_one_direct": (dense[1], direct),
+        "direct_minus_matched": (direct, matched),
+        "extended_direct_minus_matched": (extended, matched),
+    }
     later = {k: paired(*v, fresh, draws) for k, v in comparisons.items()}
     # Compare only after recalculation. The last two pairs are new exploratory comparisons.
     reported = read(EXTRA / "v3_fresh_test.json")["contrasts"]
@@ -170,11 +170,11 @@ def followups(counts):
     for rate in (0.001, 0.032):
         keys = [f"lr{rate}_s{s}" for s in range(12)]
         diff = np.array([means[k + "_direct"] - means[k + "_matched"] for k in keys])
-        gaps[rate] = dict(
-            mean=diff.mean(),
-            differences=diff.tolist(),
-            t_p=stats.ttest_1samp(diff, 0).pvalue,
-        )
+        gaps[rate] = {
+            "mean": diff.mean(),
+            "differences": diff.tolist(),
+            "t_p": stats.ttest_1samp(diff, 0).pvalue,
+        }
     dense_scores = {
         p.stem: scores(p, counts).sum() / counts.sum()
         for p in (EXTRA / "v2_npz").glob("*.npz")
@@ -192,20 +192,20 @@ def followups(counts):
             ci = t["rel_ppl_change"]
             np.testing.assert_allclose(est, ci["delta"], atol=1e-10, rtol=0)
             changes[name].append(
-                dict(
-                    target=t["original_id"],
-                    change=est,
-                    saved_upper=ci["high"],
-                    passes_saved_rule=ci["high"] <= 0.05,
-                )
+                {
+                    "target": t["original_id"],
+                    "change": est,
+                    "saved_upper": ci["high"],
+                    "passes_saved_rule": ci["high"] <= 0.05,
+                }
             )
-    return dict(
-        fresh=later,
-        fresh_files=len(arrays),
-        initialization=gaps,
-        dense=dense_scores,
-        staged=changes,
-    )
+    return {
+        "fresh": later,
+        "fresh_files": len(arrays),
+        "initialization": gaps,
+        "dense": dense_scores,
+        "staged": changes,
+    }
 
 
 def main():
@@ -226,12 +226,12 @@ def main():
     primary["sign_p"] = stats.binomtest(
         int((signs > 0).sum()), np.count_nonzero(signs)
     ).pvalue
-    result = dict(
-        primary=primary,
-        grids=selection(dev_counts, counts, draws),
-        followups=followups(counts),
-        resamples=len(draws),
-    )
+    result = {
+        "primary": primary,
+        "grids": selection(dev_counts, counts, draws),
+        "followups": followups(counts),
+        "resamples": len(draws),
+    }
     (ROOT / "archive-sensitivity.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )

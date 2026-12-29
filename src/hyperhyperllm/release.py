@@ -70,10 +70,10 @@ def _context(interventions, tuned=None):
             if e23_hi is not None:
                 extra += f", dense two-generator up to {e23_hi:+.4f}"
             extra += ")."
-    return (f"At the registered 0.001 learning rate, swapping story openings between prompt-conditioned "
-            f"two-generator models changed loss by only {prompt['low']:+.4f} to {prompt['high']:+.4f} nats "
+    return (f"At the registered 0.001 learning rate, swapping generator inputs between stories in each "
+            f"chunked two-generator model changed prompt loss by {prompt['low']:+.4f} to {prompt['high']:+.4f} nats "
             f"per token; swapping per-token inputs raised it by {token['low']:+.2f} to {token['high']:+.2f}. "
-            "At 0.001 the prompt-conditioned decoders were nearly static across stories." + extra)
+            "Small average effects cannot establish that the generated weights were constant." + extra)
 
 
 def model_card(release):
@@ -97,6 +97,9 @@ def model_card(release):
         raw = BASE.replace("https://github.com/", "https://raw.githubusercontent.com/") + "/main/docs/tuning.png"
         card.extend([tuning_section(release["tuning"], BASE+"/blob/main/results",
                                     BASE+"/blob/main/reports/amendment-tuning.md", raw), ""])
+    if release.get("archive"):
+        from .archive import summary
+        card.append(summary(release["archive"], BASE + "/blob/main/"))
     if release.get("audit"):
         from .reporting import audit_verification_summary
         card.extend([audit_verification_summary(
@@ -104,7 +107,7 @@ def model_card(release):
             BASE+"/blob/main/reports/reviews/16-independent-audit.md"), ""])
     card.extend([
           "A research collection of full weight generators for short English stories. "
-          "Only the optimized root is stored, along with a byte-level tokenizer and the run configuration. "
+          "Each run includes an optimized root, a byte-level tokenizer and its configuration. Selected runs also contain intermediate checkpoints. "
           "Direct controls store the decoder. Models can repeat text or produce incoherent continuations.",
           "",f"[Code]({BASE}) · [Paper]({BASE}/blob/main/reports/paper.pdf) · "
           f"[Reproduction and data attribution]({BASE}/blob/main/docs/guide.md) · "
