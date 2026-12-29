@@ -113,6 +113,11 @@ def coverage():
     # Ignore newly added derived files. No edits to previously tracked evidence are expected.
     files = git("ls-tree", "-r", "--name-only", BASE).splitlines()
     changed = set(git("diff", "--name-only", BASE, "--", "results").splitlines())
+    # report() writes the derived analysis with native newlines. Allow a CRLF-only
+    # change there on POSIX. The original measurements remain byte-checked by Git.
+    analysis = "results/analysis.json"
+    if analysis in changed and not git("diff", "--ignore-cr-at-eol", BASE, "--", analysis):
+        changed.remove(analysis)
     if changed.intersection(files):
         raise ValueError("Previously tracked evidence changed")
     return {

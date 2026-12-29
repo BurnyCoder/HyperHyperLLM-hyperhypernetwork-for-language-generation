@@ -81,10 +81,11 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
     if token and prompt:
         dense = swap_range(interventions, "E23")
         lines.append(
-            "**Did the generated weights use context?** Only weakly at the registered 0.001 learning rate, "
-            "unless the generators rebuilt weights at every token. There, "
-            f"[swapping their input between stories](results/analysis.json) raised loss by "
-            f"{token['low']:+.2f} to {token['high']:+.2f} nats per token, on {_share(token)} story pairs. "
+            "**Did the generated weights use context?** At the registered 0.001 learning rate, "
+            "the largest effect occurred with two generators rebuilt at every token. "
+            f"[Swapping their inputs between stories](reports/progress.md#token-conditioning-swaps) raised mean "
+            f"loss by {token['low']:+.2f} to {token['high']:+.2f} nats per token across seeds. "
+            f"Combined loss rose for {_share(token)} story pairs in each fit. "
             "At 0.001, swapping the opening given to the "
             f"prompt-conditioned two-generator models changed loss by only {prompt['low']:+.4f} to "
             f"{prompt['high']:+.4f} nats per token, raising it on {min(prompt['raised'])/prompt['units']:.0%}–"
