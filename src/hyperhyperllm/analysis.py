@@ -208,6 +208,34 @@ def family(r):
     return None
 
 
+def verify_development(r, dev, split):
+    """Bind the selection metric to its checkpoint, ordered development split and raw totals.
+
+    The held-out manifest deliberately excludes development (evaluate.development).
+    Derive the path from the registered endpoint, never from a cached filename.
+    """
+    rid, label = r["id"], primary(r)
+    folder = RESULTS / rid
+    path = folder / "dev" / (label + ".npz")
+    expected = dict(id=rid, label=label, model=read(folder / "train.json")["sha256"],
+                    windows=split["sha256"], stories_sha256=split["story_ids_sha256"],
+                    stories=split["stories"], tokens=split["targets"])
+    if (any(dev.get(k) != v for k, v in expected.items()) or not path.is_file()
+            or dev.get("scores") != {path.name: digest(path)}):
+        raise ValueError(f"{rid} development evidence differs from the archive")
+    # https://numpy.org/doc/stable/reference/generated/numpy.load.html
+    with np.load(path, allow_pickle=False) as archive:
+        loss, count, correct = (archive[k] for k in ("loss", "count", "correct"))
+    if (any(x.shape != (split["stories"],) or not np.isfinite(x).all()
+            for x in (count, correct, loss))
+            or np.any((count <= 0) | (count > 96) | (count != np.floor(count)))
+            or np.any((correct < 0) | (correct > count) | (correct != np.floor(correct)))
+            or np.any(loss < 0) or count.sum() != split["targets"]
+            or not np.isclose(loss.sum() / count.sum(), dev["nll"], rtol=0, atol=1e-12)
+            or not np.isclose(correct.sum() / count.sum(), dev["accuracy"], rtol=0, atol=1e-12)):
+        raise ValueError(f"{rid} development totals disagree with the selection record")
+
+
 def cells(rungs=(0,)):
     """Every grid cell with its development score, held-out score and status.
 
@@ -228,6 +256,7 @@ def cells(rungs=(0,)):
         if unresolved(RESULTS / rid):
             cell["status"] = "failed"
         elif dev and _verified(r, data):
+            verify_development(r, dev, data["splits"]["dev"])
             ev = read(RESULTS / rid / "eval.json")
             cell.update(status="complete", test=ev["nll"], accuracy=ev["accuracy"])
             # Registered rule: a fit whose monitored development loss never fell below its

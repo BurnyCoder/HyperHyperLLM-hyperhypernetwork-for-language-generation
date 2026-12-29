@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T01:45:23+00:00",
+  "updated": "2026-12-29T21:10:41+00:00",
   "runs": [
     {
       "id": "01",
@@ -206876,6 +206876,12 @@
         }
       }
     }
+  },
+  "archive": {
+    "overlap": "No test story or complete test window duplicated a training item. Of 2,048 test stories, 79 shared their full opening with training and 102 shared a 32-token passage. Excluding the 111 stories in either group left a two-minus-one loss difference of +0.04506 nats per token (95% paired story interval +0.04297 to +0.04716).",
+    "selection": "With the fitted models and expanded grid fixed, resampling development stories selected 0.032 for the direct model in 51.08% of 10,000 draws and 0.016 in 48.92%. The direct model had the lowest mean loss on the initial tuned grid but beat the matched start on only 1 of 3 seeds. Its paired seed interval for direct minus matched included zero (-0.0508 to +0.0401).",
+    "seed": "The main two-minus-one loss difference was +0.04551 nats per token. The 95% story interval [+0.04350, +0.04753] holds the fits fixed. The paired seed t-interval [+0.02347, +0.06755] assumes independent, normally distributed seed effects. With 3 positive differences, the exact two-sided sign test gives p = 0.25 under independent equiprobable signs. It tests direction across seeds. The registered decision concerns mean loss over stories.",
+    "starts": "Initial checkpoint file hashes differed in 7 of 17 repeated architecture and seed groups. First-step diagnostics agreed. File differences alone cannot identify which tensor values, if any, differed."
   },
   "baseline": {
     "arms": [

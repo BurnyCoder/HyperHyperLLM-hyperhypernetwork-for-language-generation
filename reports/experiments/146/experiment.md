@@ -1,6 +1,6 @@
 # 146 · Direct Transformer · repeat of 02
 
-[Protocol](../../preregistration.md) · [Training record](../../../results/146/train.json) · [Observations](learnings.md)
+[Protocol](../../amendment-tuning.md) · [Training record](../../../results/146/train.json) · [Observations](learnings.md)
 
 
 ```json

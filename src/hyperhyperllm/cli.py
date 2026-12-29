@@ -48,6 +48,9 @@ def main():
     logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
     # Preserve the traceback locally if a subprocess fails between training log entries.
     def record_exception(kind,error,tb):
+        # A broken archive or report must not initialize the accelerator runtime.
+        if sys.argv[1:2] in (["report"], ["status"], ["dashboard"]):
+            return sys.__excepthook__(kind, error, tb)
         import traceback
         from .runtime import log
         log("".join(traceback.format_exception(kind,error,tb)))

@@ -6,11 +6,21 @@ On the first seed, raising only HyperHyperLLM’s peak learning rate from 0.001 
 
 **Prompt conditioning** — Across 3 matched training seeds, the loss with two generators was 0.0455 nats per token higher compared with one generator (95% paired story interval +0.0435 to +0.0475). The result favors one generator. Lower loss means the model assigned more probability to the observed continuation on average. This does not measure story coherence.
 
-**82/82 trained · 82 models evaluated · 199/199 scheduled evaluations completed.** We also evaluated one additional model at a larger scale. Recorded training 593.03 min and evaluation 38.25 min. All runs used local hardware with no GPU rental fees.
+**82/82 trained · 82 models evaluated · 199/199 scheduled evaluations completed.** The model total includes one additional scale run, excluded from the scheduled endpoint count. Recorded training 593.03 min and evaluation 38.25 min. All runs used local hardware with no GPU rental fees.
 
 **[Learning-rate tuning amendment](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/amendment-tuning.md): 65/65 trained · 65 evaluated · 0 failed.** Recorded training 61.89 min and evaluation 7.50 min.
 
 **[Grid extension](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/amendment-tuning-extension.md): 17/24 trained · 7 not needed under the rung-2 rule · 0 failed.** Recorded training 18.51 min.
+
+### What the archived results establish
+
+No test story or complete test window duplicated a training item. Of 2,048 test stories, 79 shared their full opening with training and 102 shared a 32-token passage. Excluding the 111 stories in either group left a two-minus-one loss difference of +0.04506 nats per token (95% paired story interval +0.04297 to +0.04716). [Data check](../reports/reviews/archive-data.md)
+
+With the fitted models and expanded grid fixed, resampling development stories selected 0.032 for the direct model in 51.08% of 10,000 draws and 0.016 in 48.92%. The direct model had the lowest mean loss on the initial tuned grid but beat the matched start on only 1 of 3 seeds. Its paired seed interval for direct minus matched included zero (-0.0508 to +0.0401). [Resampling results](../results/archive-sensitivity.json)
+
+Initial checkpoint file hashes differed in 7 of 17 repeated architecture and seed groups. First-step diagnostics agreed. File differences alone cannot identify which tensor values, if any, differed. [Methods check](../reports/reviews/archive-methods.md)
+
+These are exploratory checks of saved results. No model was run. [Independent review and limitations](../reports/reviews/archive-review.md)
 
 Sampled GPU board energy was 0.5124 kWh across 328 measured stages out of 328. This includes other GPU activity and excludes the rest of the computer. Power before a process restart may be missing.
 
@@ -43,11 +53,11 @@ Each row averages three fits with equal weight. Lower negative log likelihood (N
 
 Functional preservation across known checkpoints — contradicted. See the [paired estimates](../results/analysis.json).
 
-Negative differences favor the first model. Intervals describe variation across stories conditional on the trained checkpoints. Single-seed results are preliminary. Accuracy is a fraction. GPU and CPU are sampled means. Memory is the measured peak, with VRAM from the PyTorch allocator.
+Negative differences favor the first model. Story intervals hold the fits fixed. The separate seed t-intervals reflect three paired fits on the same test panel. Single-seed results are preliminary. Accuracy is a fraction. GPU and CPU are sampled means. Memory is the measured peak, with VRAM from the PyTorch allocator.
 
 ### Does the ranking survive equal learning-rate tuning?
 
-The [registered amendment](amendment-tuning.md) gives the four primary arms the same search: peak learning rates 0.001, 0.002, 0.004, 0.008, 0.016 on seeds 0–2 (static and dense arms on seed 0; token-conditioned arms were not tuned). Each arm's rate was chosen by mean NLL on 512 development stories. Test NLL was computed for every cell for transparency, as registered, but never entered the selection. **All 80 grid cells were scored; none failed.**
+The [registered amendment](amendment-tuning.md) gives the four primary arms the same search: peak learning rates 0.001, 0.002, 0.004, 0.008, 0.016 on seeds 0–2 (static and dense arms on seed 0; token-conditioned arms were not tuned). Each arm's rate was chosen by mean NLL on 512 development stories. The test set had already informed the follow-up question. Every cell has a test score, excluded by the selection formula. **All 80 cells were resolved. All were scored.**
 
 |Arm|Selected rate|Dev NLL (mean)|Test NLL tuned|Test NLL at 0.001|Runs|
 |---|---:|---:|---:|---:|---|
@@ -62,7 +72,7 @@ The [registered amendment](amendment-tuning.md) gives the four primary arms the 
 |Tuned prompt vs direct|0.008 vs 0.016|+0.10754|[+0.10490, +0.11014]|[+0.0708, +0.1443]|Favors direct|
 |Tuned prompt vs matched|0.008 vs 0.016|+0.10219|[+0.09952, +0.10487]|[+0.0745, +0.1299]|Favors matched direct|
 
-Positive differences favor the comparator, as in the registered table. Selection used development stories only. The one-generator, direct and matched direct arms selected an edge of the grid. As registered, no runs were added, so those arms might improve further at other rates.
+Positive differences favor the comparator, as in the registered table. Selection used development stories only. The one-generator, direct and matched direct arms selected an edge of the grid. This grid stayed fixed. The later extension is a separate analysis.
 
 **Prespecified predictions.** H1, each primary arm selects a rate above 0.001: **holds** (direct 0.016, matched 0.016, one 0.016, two 0.008). H2, the spread of arm test NLL shrinks: **holds** (0.1752 at 0.001 → 0.1075 tuned). H3, tuned direct reaches ≤ 2.6742, half-way to the dense one-generator mean 2.4316: **holds** (tuned direct 2.3637).
 
@@ -97,7 +107,7 @@ Static and dense arms were tuned on seed 0 only and are descriptive.
 
 #### Extending the grid upward
 
-Six arms selected the largest rate in their grid. A [second registration](amendment-tuning-extension.md), written before its runs, doubled their rate once, and a second time only for arms that then selected the new rate. The two-generator arms already had a rate above their optimum and got no new runs. Runs 159, 161, 162, 164, 165, 167, 168 were not needed under the rung-2 rule.
+Six arms selected the largest rate in their grid. A [second registration](amendment-tuning-extension.md), written before its runs, doubled their rate once, and a second time only for arms that then selected the new rate. Only the chunked prompt and static two-generator arms got no new runs. Runs 159, 161, 162, 164, 165, 167, 168 were not needed under the rung-2 rule.
 
 |Arm|Added rates (dev NLL, mean)|Selected rate: grid → extended|Test NLL: grid → extended|
 |---|---|---|---|

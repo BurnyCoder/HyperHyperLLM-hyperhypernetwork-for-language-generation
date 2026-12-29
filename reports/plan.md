@@ -1,6 +1,9 @@
 # HyperHyperLLM | Study design
 
 **17 December 2026 update** — After observing the first staged results, add [eight targeted initialization checks](amendment-initialization.md) immediately after 18. The original study below and its broader sensitivity order remain intact.
+
+**Reading this record, 29 December 2026.** The [frozen design](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/907f5a62c21365c9cd0da014bf3838206b5c9eb4/reports/plan.md) describes intended procedures. The [initialization](amendment-initialization.md), [learning-rate](amendment-tuning.md) and [grid-extension](amendment-tuning-extension.md) amendments and the task list below record later decisions. The [archived methods review](reviews/archive-methods.md) checks the architecture, parameter counts and logged schedules. Matching describes the initialization procedure. Some starting files have different recorded digests across rates, despite agreeing on the logged diagnostics.
+
 [Preregistration](preregistration.md) · [Run order and resources](runs.md) · [Literature](literature-review.md) · [State of the art](state-of-the-art-review.md) · [Standards](standardized-methods-review.md)
 
 **Goal** — Train a generator that can produce every parameter of another generator, including the second network’s embeddings. That generated network must synthesize the entire language model. No independently trained decoder, adapter or base weights are allowed in the end-to-end chain. Study short English stories from scratch with one local GPU. No claim of novelty or superiority is assumed.
@@ -41,10 +44,10 @@ Use uv, a local environment, private timestamped logs, local restart state and a
 
 ## Future work
 
-- [x] *(Done: the [grid extension](amendment-tuning-extension.md), runs 147–170; every tuned arm now has an interior optimum (token-conditioned arms were not tuned), [review 15](reviews/15-extension-review.md).)* Extend the learning-rate grid above 0.016 for the one-generator and direct arms, whose selected rates sat at the grid edge ([tuning review](reviews/14-tuning-review.md)).
+- [x] Extend the learning-rate grid above 0.016 for the one-generator and direct arms whose selected rates sat at the grid edge ([tuning review](reviews/14-tuning-review.md)). After [runs 147–170 were scheduled](amendment-tuning-extension.md), each tuned arm selected a rate inside its [tested grid](../results/archive-statistics.json). This leaves the continuous optimum unknown. The [extension review](reviews/15-extension-review.md) records the historical decision.
 - [ ] Tune the per-token arms, which were too slow for the 2-hour tuning budget.
-- [x] *(Done: [independent audit V3](reviews/16-independent-audit.md) re-scored ten registered, tuned, extended and tuned-dense contrasts on 2,048 previously unused validation stories; nine kept their sign and seven had both story and seed intervals excluding 0. The registered static, per-token and dense contrasts were not re-scored ([fact-check](reviews/17-independent-fact-check.md)).)* Re-test the tuned comparison on a fresh test split, since the current test stories were reused for exploratory choices.
-- [ ] Test whether stronger prompt dependence (higher rates, longer prompts, prompt-only decoders) changes the depth ranking. Prompt-swap effects grew with the learning rate across the tuning grid.
+- [x] Re-test the tuned comparison on a second panel because the original stories informed exploratory choices. The [V3 follow-up](reviews/16-independent-audit.md) evaluated ten contrasts spanning the registered, tuned, extended and tuned-dense comparisons on 2,048 validation stories. Nine kept their sign and seven had both story and seed intervals excluding zero. The [recalculation](../results/archive-sensitivity.json) adds [two exploratory direct-versus-matched comparisons](../scripts/archive_sensitivity.py#L129-L146) outside that count. The registered static, per-token and dense contrasts were [outside the follow-up](reviews/17-independent-fact-check.md).
+- [ ] Test whether stronger prompt dependence (higher rates, longer prompts, prompt-only decoders) changes the depth ranking. [Increases in loss under prompt swaps](../results/analysis.json) grew with rate in the two-generator tuning runs, across all three chunked prompt seeds and the single dense tuning seed. This observation alone does not establish a mechanism.
 - [ ] Tune more than the peak learning rate (warm-up, weight decay, batch size) with equal budgets per arm, following [Dodge et al.](https://arxiv.org/abs/1909.03004).
 - [ ] Try Transformers at every network level, preserving complete weight generation.
 - [ ] Train bigger models on more diverse data and longer contexts.

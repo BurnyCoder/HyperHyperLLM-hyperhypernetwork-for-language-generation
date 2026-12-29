@@ -69,6 +69,10 @@ Results are published to GitHub and Hugging Face after each rate rung rather tha
 - **Not everything is tuned.** Token-conditioned arms (more than 60 minutes per fit) are not tuned. Their registered conclusions stay tied to the 0.001 rate. Other settings, such as warm-up, weight decay, update count and batch size, keep their registered values.
 - **Story intervals are conditional.** They describe variation over test stories for the fitted models and do not account for selecting rates or for multiple comparisons.
 
+## Clarification of timing and matching (29 December 2026)
+
+The original text above is preserved. “Before any tuning cell exists” applies only to newly trained fits. The grid reuses previously evaluated fits, and even the [development score of run 01](../results/01/dev.json) predates the [amendment commit](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/commit/3d9392e). The first new [training record](../results/82/train.json) starts later. See the [chronology and its limits](reviews/archive-review.md). Identical starting tensors were intended. The [methods check](reviews/archive-methods.md) explains why the tests and archived digests cannot certify that condition for all fits.
+
 ## Erratum (18 December 2026)
 
 Added after registration by the [CPU-only fact-check](reviews/17-independent-fact-check.md); nothing above is changed. The motivation cites [Kingma and Ba 2015, §2.1](https://arxiv.org/abs/1412.6980) for “its effective step size depends on how the weights are parameterized”. Section 2.1 states only that Adam’s effective step in parameter space is approximately bounded by the step size α (the paper’s abstract adds that updates are invariant to diagonal rescaling of the gradients). The dependence on parameterization is our inference from that bound: a bounded step on each optimized coordinate moves the generated decoder weights by different amounts under different parameterizations. The [standardized methods review](standardized-methods-review.md#tune-every-compared-model-equally) states it this way. The amendment’s question, design and decision rules are unaffected.

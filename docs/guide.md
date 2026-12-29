@@ -4,9 +4,26 @@ Run from the root of a clone. Use [uv](https://docs.astral.sh/uv/) with Python 3
 
 ## Read the comparison
 
-The [opening table](../README.md#results-across-three-training-seeds) compares the same decoder size and story exposure at the registered learning rate. In the [explorer](https://burnycoder.github.io/HyperHyperLLM-hyperhypernetwork-for-language-generation/), select a seed to see an individual training run. The matched direct Transformer starts from the same decoder weights as HyperHyperLLM. Lower loss means the model assigned more probability to the actual next tokens.
+The [opening table](../README.md#results-across-three-training-seeds) compares the same decoder size and story exposure at the registered learning rate. In the [explorer](https://burnycoder.github.io/HyperHyperLLM-hyperhypernetwork-for-language-generation/), select a seed to see an individual training run. The matched direct Transformer was designed to start from HyperHyperLLM’s initial decoder. See the [limits of verifying matching](../reports/reviews/archive-methods.md#initial-conditions-and-learning). Lower loss means higher geometric mean probability assigned to the actual next tokens.
 
-The [paired intervals](../results/analysis.json) describe uncertainty across test stories with the fitted models held fixed. In the registered [learning-rate sensitivity runs](../reports/reviews/10-sensitivity.md) (0.0005 and 0.002 on seed 0), only the two-generator models received other rates, and at 0.002 they pulled ahead on seed 0; when the four primary arms later received equal development-set learning-rate tuning ([tuning amendment](../reports/amendment-tuning.md) and [grid extension](../reports/amendment-tuning-extension.md)), one generator and both direct Transformers again beat HyperHyperLLM across all three seeds. See the [independent scientific audit](../reports/reviews/16-independent-audit.md), the [CPU-only fact-check](../reports/reviews/17-independent-fact-check.md), which corrects some of its wording, and [publication review](../reports/reviews/12-publication.md) for full verification details.
+The [paired story intervals](../results/analysis.json) hold the fitted models fixed. The separate paired t-intervals summarize variation in the three seed differences. They have only two degrees of freedom. Neither interval accounts for choosing a follow-up question after inspecting test results.
+
+The [learning-rate sensitivity runs](../reports/reviews/10-sensitivity.md) changed only the two-generator models on seed 0. The [prompt model at 0.002](../results/14/eval.json) beat the three primary baselines at their original 0.001 settings. In the [equal tuning amendment](../reports/amendment-tuning.md) and [grid extension](../reports/amendment-tuning-extension.md), one generator and both direct Transformers again had lower loss across all three seeds. Check the [recomputed contrasts](../results/archive-statistics.json). Historical accounts include the [independent scientific audit](../reports/reviews/16-independent-audit.md), the [CPU-only fact-check](../reports/reviews/17-independent-fact-check.md) and the [publication review](../reports/reviews/12-publication.md).
+
+## Reproduce the archived analysis on CPU
+
+Use a dedicated clean checkout and a fresh PowerShell session. [Hide all CUDA devices](https://docs.pytorch.org/docs/2.16/cuda_environment_variables.html) before running Python. Install the locked environment once if necessary with `uv sync --frozen`. The [`--no-sync` option](https://docs.astral.sh/uv/concepts/projects/sync/) reuses that environment.
+
+```powershell
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:HH_RESULTS = 'results'
+$env:OPENBLAS_NUM_THREADS = '1'
+uv run --no-sync python scripts/archive_review.py --rebuild
+```
+
+Use a full Git clone for the [review command](../scripts/archive_review.py). It first [recomputes statistics](../scripts/verify_archive_statistics.py) and checks them against the published analysis before writing [a separate record](../results/archive-statistics.json). It refreshes the methods and sensitivity checks, [regenerates](../src/hyperhyperllm/report.py) tracked analysis, figures, paper, README, reports and website data, then verifies chronology and publication coverage. No model runs. The overlap table uses the [saved split check](../results/archive-data.json). Its [optional reconstruction](../reports/reviews/archive-data.md#reproduce-the-checks) needs the original shards and tokenizer. For arithmetic alone, run `uv run --no-sync python scripts/verify_archive_statistics.py`.
+
+This verifies the arithmetic conditional on the archived scores. The arrays do not contain individual token predictions or story IDs. Matching recorded hashes and counts cannot independently confirm the original token masks or data separation. Close this shell before starting a fresh training reproduction.
 
 ## Keep local records separate
 
@@ -55,7 +72,9 @@ The local run monitor reads the most recent training or evaluation event. Check 
 
 ## Registered variants
 
-See [the original order](../reports/runs.md) and the amended queue in [`design.json`](../design.json) (`order`) before running comparisons. The [CLI](../src/hyperhyperllm/cli.py) accepts a permanent ID with `--run`. Direct training is 02, matched initialization is 03 and the prompt model with one generator is 04. Train and evaluate each ID separately for matched comparisons.
+See [the original order](../reports/runs.md) and the separate lists in [`design.json`](../design.json). The `order` list includes the initialization amendment. The `tuning` and `extension` lists specify later searches. The [CLI](../src/hyperhyperllm/cli.py) accepts a permanent ID with `--run`. Direct training is 02, matched initialization is 03 and the prompt model with one generator is 04. Train and evaluate each ID separately for matched comparisons.
+
+For a local tuning reproduction, run `uv run hyperhyperllm dev --run 01` after fitting run 01, substituting each grid ID in turn. This [development evaluation](../src/hyperhyperllm/evaluate.py) uses all 512 development stories and writes `dev.json` and per-story scores under `dev/` in that run's results folder. The 32-story training trace is a diagnostic only. Apply the [selection and tie rules](../reports/amendment-tuning.md#selection-rule-development-stories-only) before comparing test scores and the [conditional second rung](../reports/amendment-tuning-extension.md#grid) before training further cells.
 
 ### Staged reconstruction
 
@@ -105,11 +124,13 @@ The registered examples choose the most likely token each time. For a different 
 uv run hyperhyperllm generate --run 01 --prompt "One rainy morning a little frog" --temperature 0.8 --top-k 40 --sample-seed 7
 ```
 
-With positive temperature the sampler scales the top k eligible logits, normalizes them and [samples one token](https://docs.pytorch.org/docs/stable/generated/torch.multinomial.html). The end-of-story marker remains eligible. Padding and the beginning marker are excluded. The model was trained on 32-token prompts. Shorter or longer prefixes shift this input distribution. Output is limited to 96 more tokens within 128 total. Samples from a selected prompt or random seed are illustrative only.
+With positive temperature the [sampler](../src/hyperhyperllm/networks.py) excludes padding and the beginning marker, scales the top k remaining logits, normalizes them and [samples one token](https://docs.pytorch.org/docs/stable/generated/torch.multinomial.html). The end-of-story marker can be sampled only if it survives that cutoff. Training uses 32 context tokens including the beginning marker. Shorter or longer prompts change the input distribution. Output is limited to 96 more tokens within 128 total. Samples from a selected prompt or random seed are illustrative only.
 
 ## Interpretation
 
-Negative log-likelihood (NLL) is the average cost in nats of predicting a true continuation token. Smaller is better. Perplexity is exp(NLL). Accuracy is the fraction of correct top-ranked next tokens. HN means one generator. HHN means two. RMS is the square root of the mean square. The [staged objective](../src/hyperhyperllm/model.py) divides each squared reconstruction error by the corresponding tensor's variance pooled over training identities, with a small stabilizer, then averages over weights and identities. KL divergence measures the expected extra log loss under the original model's predictions. Causal tests keep the decoder input fixed while changing its generated weights. See [the design](../reports/plan.md), [sources](../reports/literature-review.md) and [preregistration](../reports/preregistration.md).
+Negative log-likelihood (NLL) here is the average cost in nats of predicting a true continuation token. Smaller is better. Perplexity is exp(NLL). Accuracy is the fraction of correct top-ranked next tokens. HN means one generator. HHN means two. RMS is the square root of the mean square.
+
+The [default staged objective](../src/hyperhyperllm/model.py) divides each squared reconstruction error by the corresponding tensor's variance pooled over training identities plus a small stabilizer, then averages over weights and identities. The [loss ablations](../src/hyperhyperllm/train.py) use plain mean squared error or add a cosine penalty to the normalized objective. KL divergence measures the expected extra log loss under the original model's predictions. Conditioning interventions keep the decoder input fixed while changing its generated weights. See [the design](../reports/plan.md), [sources](../reports/literature-review.md) and [preregistration](../reports/preregistration.md).
 
 ### What the dashboard samples
 

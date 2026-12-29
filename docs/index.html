@@ -132,7 +132,7 @@
       </div>
       <div class="explorer">
         <div class="panel ledger">
-          <div class="row"><strong id="run-count" aria-live="polite">Runs</strong><span class="small">In execution order</span></div>
+          <div class="row"><strong id="run-count" aria-live="polite">Runs</strong><span class="small">By training start</span></div>
           <div id="run-list" role="group" aria-label="Choose a run"></div>
         </div>
         <article class="panel" id="run" aria-label="Selected run"></article>
@@ -150,8 +150,14 @@
         <div id="bars"></div>
         <p id="metric-note" class="small"></p>
         <h3>Paired effects</h3>
-        <p>A negative loss difference favors two generators over the named baseline. Unless specified, the baseline has one generator. Each interval describes uncertainty across stories for these fitted checkpoints. Training seeds are a separate source of variation.</p>
+        <p>A negative loss difference favors two generators over the named baseline. Unless specified, the baseline has one generator. Whiskers represent uncertainty over stories for these checkpoints. The separate seed t-intervals describe variation across paired training runs.</p>
         <div id="comparisons"></div>
+        <section id="archive" hidden>
+          <h3>What the archived scores establish</h3>
+          <p id="archive-seed"></p><p id="archive-overlap"></p>
+          <p id="archive-selection"></p><p id="archive-starts"></p>
+          <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/reviews/archive-review.md">Independent review and evidence ↗</a>
+        </section>
         <section id="tuning-panel" hidden aria-labelledby="tuning-heading">
           <h3 id="tuning-heading">Does the ranking survive equal learning-rate tuning?</h3>
           <p>Every primary arm tried the same five peak learning rates (0.001–0.016) on three seeds, and arms selected at the grid edge were then extended upward. Each arm’s rate was chosen on 512 development stories. Test loss was computed for every cell for transparency, as registered, but never entered the selection. The line “95% seed interval (t, df = 2)” gives the seed-level interval, which includes training variation; the dashed vertical line marks zero. <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/amendment-tuning.md">Registered amendment ↗</a></p>
@@ -194,8 +200,8 @@
       <div class="research-grid">
         <div>
           <h3>What worked?</h3>
-          <p>HyperHyperLLM learned to predict text and beat a <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/results/02/eval.json">previous-token baseline</a> on the first seed. Rebuilding the weights at every token made predictions sensitive to the story. <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/progress.md#token-conditioning-swaps">Swapping the generators’ inputs</a> in those models hurt every tested pair, while at the registered 0.001 rate swapping openings in prompt-conditioned models barely changed the loss (prompt dependence grew substantially at higher tuned rates, especially for dense generators).</p>
-          <p>Reconstructing already trained models twice failed the <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/reviews/11-final.md">preservation test</a> at the registered 0.001 learning rate, and shared starting values complicated the comparison. In an exploratory <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/reviews/16-independent-audit.md">audit follow-up</a> at LR 0.016 with unshared seeds, two-stage reconstruction passed the +5% perplexity threshold on all three targets (+0.96%, +4.42%, +1.35%).</p>
+          <p>On the first seed, the two-generator prompt model beat the <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/results/02/eval.json">previous-token baseline</a>. For two generators rebuilt at every token, <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/reports/progress.md#token-conditioning-swaps">swapping the conditioning prefixes</a> raised the combined loss of every tested pair. For two generators built once per opening, swapping openings barely changed mean loss at the registered rate of 0.001. The effect grew at higher rates, especially for dense generators.</p>
+          <p>Reconstructing already trained models twice failed the <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/results/archive-statistics.json">preservation test</a> at the registered 0.001 learning rate, and shared starting values complicated the comparison. In one <a href="https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/main/results/audit/v4b_staged_e2e.json">exploratory refit</a> at 0.016, reconstruction passed the +5% perplexity threshold on all three known targets (+0.96%, +4.42%, +1.35%). Both stages changed rates and seeds, so the cause remains unresolved.</p>
           <h3>The main test</h3>
           <p>Give each model the same story opening. Compare the probabilities it assigns to the words that actually follow. Lower negative log-likelihood means less surprise on held-out text. A fluent sample alone cannot settle the comparison.</p>
           <p>Models see matched targets. The number of learned parameters and the compute needed to produce those predictions can differ. The staged experiment tests reconstruction of known checkpoints, with no claim about unseen networks.</p>
@@ -221,7 +227,7 @@
       <details class="future">
         <summary>Future work</summary>
         <ul>
-          <li><strong>Done:</strong> Extended the edge arms upward (one-generator, direct and matched direct to 0.032, direct also to 0.064; static one-generator to 0.032; dense to 0.008 and 0.016) until every tuned arm had an interior optimum (runs 147–158, 160, 163, 166, 169 and 170; the other seven rung-2 cells were not needed).</li>
+          <li><strong>Done:</strong> Extended the grid for the one-generator, direct and matched direct models to 0.032, direct also to 0.064, static one-generator to 0.032 and dense to 0.008 and 0.016. Every tuned arm selected an interior grid point (runs 147–158, 160, 163, 166, 169 and 170, with seven conditional runs skipped).</li>
           <li><strong>Done:</strong> Re-scored ten registered, tuned, extended and tuned-dense contrasts on 2,048 previously unused validation stories (independent audit V3); the registered static, per-token and dense contrasts were not re-scored.</li>
           <li>Tune per-token conditioning arms across learning rates and broader hyperparameter budgets.</li>
           <li>Use Transformers as the outer generator, inner generator and language model.</li>

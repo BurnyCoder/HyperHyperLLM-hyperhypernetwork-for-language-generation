@@ -21,7 +21,7 @@ def completion(trained, total, evaluated, num, planned, scale, train_s, eval_s, 
     text = (f"**{trained}/{total} trained · {evaluated} models evaluated · "
             f"{num}/{planned} scheduled evaluations completed.** ")
     if scale:
-        text += "We also evaluated one additional model at a larger scale. "
+        text += "The model total includes one additional scale run, excluded from the scheduled endpoint count. "
     if pending:
         lo, hi = (sum(p[i] for p in pending) for i in (0, 1))
         text += (f"Remaining training forecast {lo}–{hi} min ({lo/60:.2f}–{hi/60:.2f} h) "
@@ -261,12 +261,12 @@ ARM_NAMES = {"two": "two-generator", "one": "one-generator", "direct": "direct",
 
 
 def grid_status(cells):
-    """'All 80 grid cells were scored; none failed.' once complete, else the running count."""
+    """Distinguish final cell status from interrupted attempts."""
     failed = sum(c["status"] in ("failed", "no improvement") for c in cells)
     done = sum(c["status"] != "pending" for c in cells)
     if done < len(cells):
         return f"{done}/{len(cells)} grid cells are scored or failed."
-    return f"All {len(cells)} grid cells were scored; " + (f"{failed} failed." if failed else "none failed.")
+    return f"All {len(cells)} cells were resolved. " + (f"{failed} failed." if failed else "All were scored.")
 
 
 def _series(words):
@@ -336,7 +336,7 @@ def extension_section(grown, tuned, base, amendment):
     lines = ["", "#### Extending the grid upward", "",
              f"{_count_word(top)} arms selected the largest rate in their grid. A [second registration]({amendment}), written "
              "before its runs, doubled their rate once, and a second time only for arms that then selected "
-             "the new rate. The two-generator arms already had a rate above their optimum and got no new runs. "
+             "the new rate. Only the chunked prompt and static two-generator arms got no new runs. "
              + (f"{pending} extension cells are still pending. " if pending else "")
              + (f"Runs {', '.join(skipped)} were not needed under the rung-2 rule." if skipped else ""), "",
              "|Arm|Added rates (dev NLL, mean)|Selected rate: grid → extended|Test NLL: grid → extended|",
@@ -389,8 +389,8 @@ def tuning_section(tuned, base="results", amendment="reports/amendment-tuning.md
             f"The [registered amendment]({amendment}) gives the four primary arms the same search: peak learning rates "
             f"{', '.join(_rate(x) for x in tuned['grid']['primary'])} on seeds 0–2 (static and dense arms on seed 0; "
             "token-conditioned arms were not tuned). Each arm's rate was chosen "
-            "by mean NLL on 512 development stories. Test NLL was computed for every cell for transparency, as "
-            "registered, but never entered the selection. "
+            "by mean NLL on 512 development stories. The test set had already informed the follow-up question. "
+            "Every cell has a test score, excluded by the selection formula. "
             f"**{grid_status(cells)}**\n")
     main = tuned["arms"].get("primary", {})
     if {"two", "one", "direct", "matched"} - set(main):
@@ -412,8 +412,8 @@ def tuning_section(tuned, base="results", amendment="reports/amendment-tuning.md
     edge = [ARM_NAMES[k] for k in ("two", "one", "direct", "matched") if tuned["selection"]["primary"][k]["edge"]]
     lines += ["", "Positive differences favor the comparator, as in the registered table. "
               "Selection used development stories only."
-              + (f" The {_series(edge)} arm{'s' if len(edge) > 1 else ''} selected an edge of the grid. As "
-                 "registered, no runs were added, so those arms might improve further at other rates."
+              + (f" The {_series(edge)} arm{'s' if len(edge) > 1 else ''} selected an edge of the grid. "
+                 "This grid stayed fixed. The later extension is a separate analysis."
                  if edge else ""), ""]
     hyp = tuned["hypotheses"]
     verdict = lambda h: "**holds**" if h["holds"] else "**falsified**"
@@ -466,7 +466,7 @@ def example_diagnostics(ev):
 
 
 def _latency_endpoint(ev):
-    """The preregistered latency record (E24 for staged runs, E20 otherwise), or None."""
+    """The latency record for the first identity (E24 for dense models, E20 otherwise)."""
     eps = ev.get("endpoints", {})
     m = eps.get("E24.0") or eps.get("E20.0")
     return m if m and "median" in m else None
@@ -482,7 +482,7 @@ def latency_note(rows):
     return (f"Preregistered latency endpoints (`E20`/`E24`) time {reps} batch-1 repetitions of {steps} forced "
             "next-token steps without [KV caching](https://huggingface.co/docs/transformers/en/cache_explanation) (so static and direct models also recompute the prefix at each "
             f"step). Text diagnostics summarize the {counts[0]} greedy development samples of each model in the table"
-            + (f" ({staged} across 3 targets for run 18)." if staged else "."))
+            + (f" ({staged} across 3 targets for run 18). Latency for run 18 uses target A only." if staged else "."))
 
 
 def latency_and_generation_summary(rows, audit=None):
@@ -552,17 +552,17 @@ def ablation_note(rows, audit=None, preservation=None):
     """Single-seed reading of the staged ablations; the projection share is a hypothesis, not a cause.
 
     The share counts the shared `first`/`second` projection parameters (two 64×32 matrices, model.py)
-    against all optimized parameters of the inner generator (run 15). Under the per-tensor variance
-    normalization each optimized parameter's error carries equal weight, so this is their loss share.
+    against all optimized parameters of the inner generator (run 15). This is a count fraction.
+    The actual contribution depends on the squared errors and the tensor variances.
     """
-    from .model import CODE
     chunk = [rows[r]["eval"]["nll"] for r in ("34", "35", "36", "37", "38") if rows.get(r, {}).get("eval")]
-    share = 2 * 64 * CODE / rows["15"]["train"]["params"]
+    # For this uncompressed generator the code table has one scalar per decoder weight.
+    share = 1 - rows["02"]["train"]["params"] / rows["15"]["train"]["params"]
     text = (f"At the registered `0.001` learning rate (one seed each), 2:1 chunk compression (`chunk=64`, runs `34–38`) "
             f"collapsed language predictions (`NLL {min(chunk):.2f}` to `{max(chunk):.2f}`), while plain MSE (`23`) and "
             f"wider hidden width (`33`, `w=128`) beat variance-normalized MSE (`18`) at Stage 3. One candidate "
-            f"explanation, not tested in isolation, is that variance normalization gives the shared `first`/`second` "
-            f"projections only {share:.1%} of the loss weight although they multiply every chunk.")
+            f"explanation is that the shared `first`/`second` projections affect every chunk despite making up "
+            f"only {share:.1%} of the parameters. Their share of the loss depends on the errors and variances.")
     bal = (audit or {}).get("v4_staged_lr", {}).get("s3_18_lr001_balanced")
     if bal:
         moves = ", ".join(f"{t['original_id']} `{t['rel_ppl_change']['delta']:+.1%}`" for t in bal["targets"])
@@ -582,6 +582,8 @@ def staged_ablation_summary(rows, audit=None, preservation=None):
     if not body:
         return ""
     return "\n".join(["### Registered reconstruction ablations (runs 19–45)", "", ablation_note(rows, audit, preservation), "",
+                      "Selected rows follow. Changing the number of targets also changes code allocation and the shared fit. "
+                      "Compare like targets in the [full ledger](reports/experiments/experiments.md).", "",
                       "|Run|Variant|NLL ↓|PPL ↓|Accuracy ↑|", "|---|---|---:|---:|---:|", *body]) + "\n"
 
 
@@ -687,8 +689,8 @@ def audit_bullets(audit):
             f"(seed {s3['seed']}) gave final perplexity changes of "
             + ", ".join(f"{t['original_id']} `{t['rel_ppl_change']['delta']:+.2%}` (upper `{t['rel_ppl_change']['high']:+.2%}`)"
                         for t in s3["targets"])
-            + f", verdict **{s3['verdict']}** under the +5% rule. This changed both the learning rate and the Stage-2 "
-            "initialization, so it is consistent with, but does not isolate, an optimization bottleneck at 0.001.")
+            + f", verdict **{s3['verdict']}** under the +5% rule. Both stages changed rates and seeds "
+            "in this comparison. The cause of the improvement remains unresolved.")
     v1b, off = audit.get("v1b_paradox_resolution") or {}, audit.get("offline") or {}
     if v1b.get("combined_12seed"):
         c001, c032 = v1b["combined_12seed"]["0.001"], v1b["combined_12seed"]["0.032"]
@@ -698,16 +700,16 @@ def audit_bullets(audit):
         init = ""
         if off:
             refl = off["reflection_seeds"]
-            init = (f"At step 0, `Direct · matched` is `Direct`'s Gaussian draw transformed blockwise by a 32×32 orthogonal "
-                    f"matrix with the same per-tensor scale (max FP32 error `{off['orthogonal_max_err']:.1e}` over seeds "
+            init = (f"At step 0, `Direct · matched` transforms standardized Gaussian blocks by a 32×32 orthogonal "
+                    f"matrix before scaling and centering (reported max FP32 error `{off['orthogonal_max_err']:.1e}` over seeds "
                     f"{off['seeds'][0]}–{off['seeds'][-1]}"
-                    + (f"; determinant −1, a reflection, on seed {', '.join(map(str, refl))}" if refl else "") + "). ")
+                    + (f", determinant −1 on seed {', '.join(map(str, refl))}" if refl else "") + "). ")
         bis = ""
         if old and new:
             bis = (f" After 200 steps at 0.001 the gap was already present on seeds 0–11 (`{old['mean_direct_minus_matched']:+.4f}`, "
                    f"t = {old['t_stat']:+.2f}, {old['pos_count']}/{old['n']} positive) but not on 12 fresh seeds 100–111 "
-                   f"(`{new['mean']:+.4f}`, t = {new['t_stat']:+.2f}, {new['pos_count']}/{new['n']} positive), so the 0.001 "
-                   "gap is specific to the seed set used and remains unexplained.")
+                   f"(`{new['mean']:+.4f}`, t = {new['t_stat']:+.2f}, {new['pos_count']}/{new['n']} positive). "
+                   "The short run leaves the full-budget outcome for the fresh seeds unresolved.")
         out.append(
             f"**Direct vs Direct · matched initialization (`V1`/`V1b`, 12 seeds):** {init}Across seeds 0–11, Direct − Matched "
             f"averaged `{c001['all_12seeds']['mean']:+.4f}` (p = {c001['all_12seeds']['p_two_sided']:.4f}, "
@@ -735,10 +737,10 @@ def audit_verification_summary(audit, base="results", review_path="reports/revie
         return ""
     off, claims = audit.get("offline") or {}, audit.get("claims") or {}
     review17 = review_path.replace("16-independent-audit.md", "17-independent-fact-check.md")
-    lead = (f"An [independent NeurIPS-style audit]({review_path}) re-verified "
+    lead = (f"An [earlier NeurIPS-style audit]({review_path}) reported checks of "
             + (f"{off['checkpoints']} checkpoints and {off['dev_records']} development records by SHA-256, " if off else "")
             + "the preregistration git chronology, FP64 finite-difference gradients and the statistical contrasts "
-            f"([offline audit]({base}/audit/offline_audit.json)), then ran exploratory GPU verification experiments "
+            f"([offline audit]({base}/audit/offline_audit.json)) and exploratory GPU verification experiments "
             f"({audit.get('gpu_minutes_used', 0):.1f} GPU-min; [verification summary]({base}/audit/summary.json)).")
     if claims:
         lead += (f" A later CPU-only [fact-check]({review17}) recomputed {claims['checks']} published numbers from the "

@@ -6,17 +6,21 @@ HyperHyperLLM uses three neural networks. The first generates all the weights fo
 
 Take [Lucy’s story](#one-opening-different-continuations). She wants to watch a movie, but there’s no TV at home. The first AI reads that opening and generates the second AI’s **weights**, the numbers that control how it responds. The second does the same for the storyteller. The storyteller writes “mom told her to play with her mom” and soon starts repeating itself.
 
-We trained the models on short English stories and tested them on stories they hadn’t seen. Training the storyteller directly worked best in the main test. A single AI that generates weights for the storyteller also beat HyperHyperLLM. That advantage held even when we [regenerated the storyteller’s weights at every prediction](#alternative-methods-across-three-training-seeds), which took much longer. At the starting learning rate (0.001), prompt-conditioned generators behaved almost the same whichever story opening they were given. At higher tuned learning rates their output depended more on the opening: most clearly for the dense one-generator model on every training seed, while for the dense two-generator model it varied from seed to seed.
+We trained the models on short English stories and tested them on different stories. Some openings and short passages also appeared in training. Training the storyteller directly from HyperHyperLLM’s starting weights gave the lowest average loss in the main test. A single AI that generates weights for the storyteller also beat HyperHyperLLM. That advantage held even when we [regenerated the storyteller’s weights at every prediction](#alternative-methods-across-three-training-seeds), which took much longer.
+
+At the starting learning rate (0.001), swapping the story openings given to the two-generator models barely changed average prediction loss. The storyteller itself still read the right opening. At higher tuned learning rates the swaps hurt more, most clearly for the dense one-generator model on every tested seed in a [follow-up](results/audit/v2_dense_multiseed.json). For the dense two-generator model the effect varied from seed to seed.
 
 {{plain}}
 
-We also tried [copying storytellers we had already trained](#what-survives-reconstruction). One copy came unusually close; a later post hoc check suggests this was mostly because it shared some starting values with the original. When we taught another AI to recreate the copiers, every rebuilt storyteller made worse predictions than the original.
+We also tried [copying storytellers we had already trained](#what-survives-reconstruction). One copy came unusually close. A later check showed that shared starting values helped the first round of copying. When we taught another AI to recreate the copiers at the original rate, every rebuilt storyteller made worse predictions than the original. A later exploratory fit changed both starting values and learning rates and met the perplexity target for all three.
 
 [![One-image summary for X showing the generated networks and prompt comparison](docs/social.png)](docs/social.png)
 
 ---
 
 {{opening}}
+
+{{archive}}
 
 {{tuning}}
 
@@ -174,7 +178,7 @@ The study tests complete nested weight generation on short stories, including ma
 
 ## Future work
 
-- [x] Extend the learning-rate grid above 0.016 so every primary, static, and dense arm reaches an interior optimum ([extension amendment](reports/amendment-tuning-extension.md), runs 147–170).
+- [x] Extend the learning-rate grid above 0.016 so every primary, static, and dense arm selects an interior grid point ([extension amendment](reports/amendment-tuning-extension.md), runs 147–170).
 - [x] Re-score ten registered, tuned, extended and tuned-dense contrasts on 2,048 previously unused validation stories ([independent audit V3](reports/reviews/16-independent-audit.md)); the registered static, per-token and dense contrasts remain to be re-scored.
 - [ ] Use Transformers at all three levels, preserving complete weight generation.
 - [ ] Train bigger models with more data, broader tuning (including per-token arms and longer prompts), and longer contexts.
