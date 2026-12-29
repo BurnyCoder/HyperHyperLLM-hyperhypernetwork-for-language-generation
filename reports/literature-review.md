@@ -2,6 +2,8 @@
 
 **HyperHyperLLM · Literature review · 17 December 2026 · Before training**
 
+**Source check, 29 December 2026.** The date above describes the [original review](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/907f5a62c21365c9cd0da014bf3838206b5c9eb4/reports/literature-review.md). The comparisons below describe precedents. See the [implementation review](reviews/archive-methods.md) for the adaptations and their limits.
+
 Our question is whether adding a second complete weight generator improves prediction of a short story's continuation. A **weight** is a number that controls the computation of a network. A **hypernetwork** emits the numbers used by a second network. A hyperhypernetwork goes one step further and emits the weights of that generator. Three related lines of work are particularly important for interpreting this experiment.
 
 ## What is already known about nested generators?
@@ -10,7 +12,7 @@ Our question is whether adding a second complete weight generator improves predi
 
 [Lutati and Wolf, ICML 2021, Fig. 1](https://proceedings.mlr.press/v139/lutati21a/lutati21a.pdf#page=3) describe a hierarchy in which a constraint conditions the generator of another generator. The inner generator conditions a spatial predictor. Their work establishes the term *hyperhypernetwork* and the nested design. Their choice of which weights are generated also illustrates why a claim about **every** downstream tensor needs an explicit inventory. [Liao, Liu and Tegmark, Appendix B.2.2 and Fig. 7](https://arxiv.org/pdf/2312.03051#page=15) use a scalar control to produce flattened hypernetwork parameters. Their inner mechanism uses attention and positional information. A dense outer head alone therefore does not establish that both generation stages operate without parameter indices.
 
-[Zhou, *Universal Hypernetworks for Arbitrary Models*, §4.5, Table 5 and Appendix F](https://arxiv.org/pdf/2604.02215#page=8) test recursive generation of intermediate hypernetworks with an MNIST classifier at the end. They describe successive initialization of the generated levels and gradient clipping. Their [recursive implementation](https://github.com/Xuanfeng-Zhou/UHN/blob/dbb87a59ba59a80a56df91a510b8b5862313dd09/model/model/recursive_model.py#L519-L619) combines features of the structure and parameter index before predicting a scalar. Our proposed shared MLP instead maps each learned index embedding to a block of values. The difference matters for parameter counts and for any inference about generalization to new architectures.
+[Zhou, *Universal Hypernetworks for Arbitrary Models*, §4.5, Table 5 and Appendix F](https://arxiv.org/pdf/2604.02215#page=8) tests recursive generation of intermediate hypernetworks with an MNIST classifier at the end. The paper describes successive initialization of the generated levels and gradient clipping. The [recursive implementation](https://github.com/Xuanfeng-Zhou/UHN/blob/dbb87a59ba59a80a56df91a510b8b5862313dd09/model/model/recursive_model.py#L519-L576) combines features of the structure and parameter index before predicting a scalar. Our [shared MLP](../src/hyperhyperllm/model.py#L82-L131) maps each learned index embedding to a block of values. The difference matters for parameter counts and for any inference about generalization to new architectures.
 
 ## Has hierarchical generation been tried in language modeling?
 
