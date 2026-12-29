@@ -25,7 +25,7 @@ EXTENSION = DESIGN.get("extension", [])
 
 
 def registered(r):
-    """True for the originally registered runs, false for tuning cells and repeat checks."""
+    """Original schedule plus the initialization amendment, excluding tuning and repeats."""
     return not r.get("tuning") and "check" not in r
 
 

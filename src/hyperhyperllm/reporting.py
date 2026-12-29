@@ -552,17 +552,17 @@ def ablation_note(rows, audit=None, preservation=None):
     """Single-seed reading of the staged ablations; the projection share is a hypothesis, not a cause.
 
     The share counts the shared `first`/`second` projection parameters (two 64×32 matrices, model.py)
-    against all optimized parameters of the inner generator (run 15). Under the per-tensor variance
-    normalization each optimized parameter's error carries equal weight, so this is their loss share.
+    against all optimized parameters of the inner generator (run 15). This is a count fraction.
+    The actual contribution depends on the squared errors and the tensor variances.
     """
-    from .model import CODE
     chunk = [rows[r]["eval"]["nll"] for r in ("34", "35", "36", "37", "38") if rows.get(r, {}).get("eval")]
-    share = 2 * 64 * CODE / rows["15"]["train"]["params"]
+    # For this uncompressed generator the code table has one scalar per decoder weight.
+    share = 1 - rows["02"]["train"]["params"] / rows["15"]["train"]["params"]
     text = (f"At the registered `0.001` learning rate (one seed each), 2:1 chunk compression (`chunk=64`, runs `34–38`) "
             f"collapsed language predictions (`NLL {min(chunk):.2f}` to `{max(chunk):.2f}`), while plain MSE (`23`) and "
             f"wider hidden width (`33`, `w=128`) beat variance-normalized MSE (`18`) at Stage 3. One candidate "
-            f"explanation, not tested in isolation, is that variance normalization gives the shared `first`/`second` "
-            f"projections only {share:.1%} of the loss weight although they multiply every chunk.")
+            f"explanation is that the shared `first`/`second` projections affect every chunk despite making up "
+            f"only {share:.1%} of the parameters. Their share of the loss depends on the errors and variances.")
     bal = (audit or {}).get("v4_staged_lr", {}).get("s3_18_lr001_balanced")
     if bal:
         moves = ", ".join(f"{t['original_id']} `{t['rel_ppl_change']['delta']:+.1%}`" for t in bal["targets"])
