@@ -178,7 +178,7 @@ The study tests complete nested weight generation on short stories, including ma
 
 ## Future work
 
-- [x] Extend the learning-rate grid above 0.016 so every primary, static, and dense arm reaches an interior optimum ([extension amendment](reports/amendment-tuning-extension.md), runs 147–170).
+- [x] Extend the learning-rate grid above 0.016 so every primary, static, and dense arm selects an interior grid point ([extension amendment](reports/amendment-tuning-extension.md), runs 147–170).
 - [x] Re-score ten registered, tuned, extended and tuned-dense contrasts on 2,048 previously unused validation stories ([independent audit V3](reports/reviews/16-independent-audit.md)); the registered static, per-token and dense contrasts remain to be re-scored.
 - [ ] Use Transformers at all three levels, preserving complete weight generation.
 - [ ] Train bigger models with more data, broader tuning (including per-token arms and longer prompts), and longer contexts.

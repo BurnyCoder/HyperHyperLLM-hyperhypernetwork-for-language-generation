@@ -1,0 +1,3 @@
+# ReportLab's printable PDF streams still contain byte offsets and binary assets.
+*.pdf binary
+*.npz binary

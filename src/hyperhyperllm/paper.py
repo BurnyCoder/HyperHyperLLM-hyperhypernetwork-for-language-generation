@@ -1111,8 +1111,8 @@ def _discussion(p):
                    "(Appendix E)." + refit + " All targets were known. " + _eos_sentence(p) +
                    " Short synthetic stories and three primary training seeds limit generalization. "
                    "See [2] for planned extensions.", size=9.6)
-        p.source(y + 10, "Independent audit    /    Full verification of methods, math, code and claims  ↗",
-                 REPO+"reports/reviews/16-independent-audit.md")
+        p.source(y + 10, "Independent review    /    Evidence, methods and limits of verification  ↗",
+                 REPO+"reports/reviews/archive-review.md")
         y += 28
     else:
         y = p.body(y + 8, "Short synthetic stories and three seeds limit generalization. The staged model "
