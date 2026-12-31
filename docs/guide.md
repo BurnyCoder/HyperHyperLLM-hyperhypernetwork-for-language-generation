@@ -23,11 +23,12 @@ $env:MPLBACKEND = 'Agg'
 uv sync --frozen
 uv run --no-sync python scripts/check_study_training.py
 uv run --no-sync python scripts/check_study_scores.py
+uv run --no-sync python scripts/check_supplements.py
 uv run --no-sync python scripts/check_rate_sensitivity.py
 uv run --no-sync hyperhyperllm report
 ```
 
-The first three scripts check [training records](../results/independent-training.json), reconstruct [losses, contrasts and intervals](../reports/reviews/independent-scores.md) and repeat [development-set resampling](../results/independent-rate-sensitivity.json). The last command builds the publications from saved evidence, including the records below. It runs no model. The score files do not contain individual token probabilities. Some exploratory comparisons retain only summaries.
+These scripts check [training records](../results/independent-training.json), reconstruct [losses, contrasts and intervals](../reports/reviews/independent-scores.md), check [supplementary controls](../results/independent-supplements.json) and repeat [development-set resampling](../results/independent-rate-sensitivity.json). The last command builds the publications from saved evidence, including the records below. It runs no model. The score files do not contain individual token probabilities. Some exploratory comparisons retain only summaries.
 
 ### Checks needing additional files
 
