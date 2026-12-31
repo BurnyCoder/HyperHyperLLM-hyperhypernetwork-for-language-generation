@@ -1,0 +1,9 @@
+# CPU check of the starting predictions
+
+This retrospective check was specified after seeing the original scores, the different initial losses of the matched arms and small differences between some [saved tensors across learning rates](../../results/independent-exports.json). It precedes the new CPU predictions. It leaves the [original protocol](../preregistration.md) intact.
+
+The [calibration procedure](../../src/hyperhyperllm/model.py#L306-L332) is meant to match a generated decoder to the one-generator and direct controls. Even the initial development losses in [01](../../results/01/train.json), [04](../../results/04/train.json) and [03](../../results/03/train.json) differ slightly. The summaries cannot tell us whether the three saved roots still yield numerically close decoders and token scores in the same precision.
+
+For each registered prompt seed, compare the untrained two-generator model against both matched controls. Check the original file hashes before loading. Use CPU float32 with one thread and the first development story, fixed by position. Compare every generated decoder weight and every vocabulary logit for each valid continuation position under teacher forcing. This supplies one diagnostic example per seed without using test stories for selection.
+
+Use the [existing initialization test](../../tests/test_model.py#L31-L45) tolerance on both arrays. A value fails if its absolute difference from the two-generator value exceeds 0.00002 plus 0.00002 times the absolute reference value. Any failure contradicts numerical agreement under this criterion. Report maximum differences, exact equality and top-token changes separately. A pass cannot establish identical weights, equal predictions on other stories, the cause of the historical differences or equality of training trajectories. See [PyTorch on floating point accuracy](https://docs.pytorch.org/docs/2.12/notes/numerical_accuracy.html).
