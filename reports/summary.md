@@ -2,7 +2,7 @@
 
 **Main prompt test. At the registered learning rate, all three neural baselines beat HyperHyperLLM on every seed.** The comparison includes one generator, a direct Transformer and a direct Transformer with matched starting weights. [Protocol](preregistration.md)
 
-On the first seed, raising only HyperHyperLLM’s peak learning rate from 0.001 to 0.002 lowered its loss from 3.0743 to 2.7722, beating the baselines at their original 0.001 settings (exploratory, scored on test). When the four primary arms later received equal development-set learning-rate tuning, all three baselines again beat HyperHyperLLM. [Learning-rate comparison](reviews/10-sensitivity.md)
+On the first seed, raising only HyperHyperLLM’s peak learning rate from 0.001 to 0.002 lowered its loss from 3.0743 to 2.7722, beating the baselines at their original 0.001 settings (exploratory, scored on test). When the four primary arms later received equal development-set learning-rate tuning, all three baselines again had lower mean loss on the same test stories. [Learning-rate comparison](reviews/10-sensitivity.md)
 
 **Prompt conditioning** — Across 3 matched training seeds, the loss with two generators was 0.0455 nats per token higher compared with one generator (95% paired story interval +0.0435 to +0.0475). The result favors one generator. Lower loss means the model assigned more probability to the observed continuation on average. This does not measure story coherence.
 
@@ -14,13 +14,15 @@ On the first seed, raising only HyperHyperLLM’s peak learning rate from 0.001 
 
 ### What the archived results establish
 
-No test story or complete test window duplicated a training item. Of 2,048 test stories, 79 shared their full opening with training and 102 shared a 32-token passage. Excluding the 111 stories in either group left a two-minus-one loss difference of +0.04506 nats per token (95% paired story interval +0.04297 to +0.04716). [Data check](../reports/reviews/archive-data.md)
+No test story or complete test window duplicated a training item. Of 2,048 test stories, 79 shared their full opening with training and 102 shared a 32-token passage. Excluding the 111 stories in either group left a two-minus-one loss difference of +0.04506 nats per token (95% paired story interval +0.04297 to +0.04716). [Data check](../results/independent-prompt-overlap.json)
 
-With the fitted models and expanded grid fixed, resampling development stories selected 0.032 for the direct model in 51.08% of 10,000 draws and 0.016 in 48.92%. The direct model had the lowest mean loss on the initial tuned grid but beat the matched start on only 1 of 3 seeds. Its paired seed interval for direct minus matched included zero (-0.0508 to +0.0401). [Resampling results](../results/archive-sensitivity.json)
+With the fitted models and expanded grid fixed, resampling development stories selected 0.032 for the direct model in 51.08% of 10,000 draws and 0.016 in 48.92%. The direct model had the lowest mean loss on the initial tuned grid but beat the matched start on only 1 of 3 seeds. Its paired seed interval for direct minus matched included zero (-0.0508 to +0.0401). [Resampling results](../results/independent-rate-sensitivity.json)
 
-Initial checkpoint file hashes differed in 7 of 17 repeated architecture and seed groups. First-step diagnostics agreed. File differences alone cannot identify which tensor values, if any, differed. [Methods check](../reports/reviews/archive-methods.md)
+Within the same architecture and seed, 35 of 88 comparisons with the original rate had different initial tensor values. This affected 7 of 17 groups. The largest absolute difference was 4.47e-08. The initial development loss and accuracy matched in 88 comparisons. The effect on later training is unknown. [Tensor comparisons](../results/independent-exports.json)
 
-These are exploratory checks of saved results. No model was run. [Independent review and limitations](../reports/reviews/archive-review.md)
+Across architectures at the original rate, 6 of 6 comparisons gave identical initial decoder weights and next-token scores on the first development story in CPU float32. This checks the matched initialization on one example. It cannot establish identical behavior on other devices or after training. [CPU replay](../reports/reviews/independent-study.md)
+
+[Original archive checks](../reports/reviews/archive-review.md) · [Methods and limitations](../reports/reviews/archive-methods.md)
 
 Sampled GPU board energy was 0.5124 kWh across 328 measured stages out of 328. This includes other GPU activity and excludes the rest of the computer. Power before a process restart may be missing.
 

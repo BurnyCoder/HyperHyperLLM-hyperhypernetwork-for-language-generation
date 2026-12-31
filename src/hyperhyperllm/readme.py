@@ -29,10 +29,10 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
         "training stories fixed. The number of parameters we trained and the time each model took differed.",
         "### Results across three training seeds",
         main_table(result),
-        "**Lower loss is better.** It means the model gave more probability to the actual next tokens. "
+        "**Lower loss is better.** It means a higher geometric mean probability for the observed tokens. "
         "Accuracy counts correct top guesses. Each row averages three runs with different random seeds. "
-        "Parameters count the weights the optimizer updated. The matched direct model started with the "
-        "same decoder weights as HyperHyperLLM.",
+        "Parameters count the weights the optimizer updated. The matched direct model copied the "
+        "[initial generated decoder](src/hyperhyperllm/model.py#L306-L332) before training.",
         f"**The main comparison** was two generators against one. Adding the second changed loss by "
         f"**{pair['delta']:+.4f} nats per token** (95% paired story interval {pair['low']:+.4f} to "
         f"{pair['high']:+.4f}). Geometric mean perplexity was **{change}**. The interval describes "
@@ -57,12 +57,13 @@ def opening(result, rows, preservation, interventions=None, tuned=None, audit=No
             v1_note = (f" Extending this check to seeds 0–11 gave mean Direct − Matched = "
                        f"{c001['mean']:+.4f} (p = {c001['p_two_sided']:.4f}) at 0.001 and "
                        f"{c032['mean']:+.4f} (p = {c032['p_two_sided']:.4f}) at 0.032{bis_s}.")
-        lines.append("**Starting values alone moved loss by a similar amount.** The two direct models differ "
+        lines.append("**Starting values also mattered in the direct comparison.** The two direct models differ "
                      "in initialization. The matched construction applies a 32×32 orthogonal transform to standardized "
                      "blocks before applying the same tensor scales and centers. Starting from HyperHyperLLM’s initial "
                      "decoder lowered loss on all three "
                      f"registered seeds at 0.001, by {min(start):.4f} to {max(start):.4f} nats per token.{v1_note} "
-                     "Effects of the main comparison’s size can therefore arise from initialization sensitivity. "
+                     "These comparisons do not establish how much of the generator difference comes from initialization. "
+                     "[Exploratory results](results/audit/v1_direct_matched.json) · "
                      "[Independent audit](reports/reviews/16-independent-audit.md)")
     if result.get("reversal"):
         tuned_rows = (tuned or {}).get("contrasts", [])

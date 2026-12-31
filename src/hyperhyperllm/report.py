@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from .study import ROOT, DESIGN, RUNS, ORDER, RESULTS, name, read, save, now, groups, registered, unresolved
 from .analysis import ARM_LABELS, T975, analyze, extension, needed, tuning
-from . import archive, crossover, evidence_motion, readme
+from . import archive, crossover, evidence_motion, readme, verification
 from .reporting import (baseline_summary, comparison_label, completion, headline,
                         endpoint_table, costs, load_audit, resource_ranges, seed_interval, seed_table,
                         tuning_section)
@@ -378,10 +378,13 @@ def documentation(runs,comparisons,preservation,plots,assignments,interventions,
            "\n\n## Individual results\n\n")
     (REPORTS/"progress.md").write_text("# Progress\n\n"+body+resource_ranges(runs)+queue+"\n".join(table)+"\n",encoding="utf-8")
     (REPORTS/"summary.md").write_text("# Findings\n\n"+body+"\n\n".join(examples)+"\n",encoding="utf-8")
-    (exp/"experiments.md").write_text("# Experiments\n\n[Design and definitions](../plan.md) · [Registered objectives](../preregistration.md)\n\n"+lead("../")+summary+"\n".join(table)+"\n\n"+"\n".join(notes)+"\n",encoding="utf-8")
+    evidence = ("[Independent checks](../reviews/independent-study.md) · "
+                "[Split and selection checks](../reviews/independent-inputs.md)\n\n"
+                if checks and checks.get("replay") else "")
+    (exp/"experiments.md").write_text("# Experiments\n\n[Design and definitions](../plan.md) · [Registered objectives](../preregistration.md)\n\n"+evidence+lead("../")+summary+"\n".join(table)+"\n\n"+"\n".join(notes)+"\n",encoding="utf-8")
     # Hand-written lessons (lessons.md) lead; generated per-run observations follow.
     lessons=(exp/"lessons.md").read_text(encoding="utf-8").strip()+"\n\n" if (exp/"lessons.md").exists() else ""
-    (exp/"learnings.md").write_text("# Observations by experiment\n\n[Methods and rationale](../standardized-methods-review.md)\n\n"+lessons+"## Per-run observations\n\n"+"\n".join(notes)+"\n",encoding="utf-8")
+    (exp/"learnings.md").write_text("# Observations by experiment\n\n[Methods and rationale](../standardized-methods-review.md)\n\n"+evidence+lessons+"## Per-run observations\n\n"+"\n".join(notes)+"\n",encoding="utf-8")
     panel="\n".join(table[:2]+[table[j+2] for j,r in enumerate(runs)
         if r["id"] in ("01","02","03","04","15","18","52","53","60","61","68","69")
         or (r.get("large") and "train" in r)])
@@ -422,6 +425,8 @@ def report():
     study["baseline"]=baseline_summary({r["id"]:r for r in runs}, comparisons, tuned)
     study["motion"]=evidence_motion.render(study,DOC)
     save(DOC/"study.json",study)
+    if study["archive"].get("replay"):
+        (REPORTS/"reviews"/"independent-study.md").write_text(verification.review(), encoding="utf-8")
     documentation(runs,comparisons,preservation,plots,assignments,interventions,tuned,audit,study["archive"])
     render(study)
     return study

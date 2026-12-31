@@ -66,7 +66,7 @@ def _context(interventions, tuned=None):
         e23_hi = max((v["delta"] for k, v in (tuned.get("extension") or tuned).get("swaps", {}).items()
                       if k.endswith("-E23.0")), default=None)
         if e11_hi is not None:
-            extra = f" Prompt dependence grew with learning rate (chunked up to {e11_hi:+.4f}"
+            extra = f" The largest measured swap penalties across rates were higher (chunked up to {e11_hi:+.4f}"
             if e23_hi is not None:
                 extra += f", dense two-generator up to {e23_hi:+.4f}"
             extra += ")."
@@ -114,7 +114,9 @@ def model_card(release):
           "[Live study](https://burnycoder.github.io/HyperHyperLLM-hyperhypernetwork-for-language-generation/)","",
           "For each released ID, use the repository CLI with the downloaded runs/ID folder. "
           "No remote code is required. Inference for staged models requires only the selected final root. "
-          "Metrics are held-out averages. Single-seed outcomes are preliminary.","",
+          "Continuation scores below use held-out targets. A run with several target IDs averages "
+          "loss and accuracy across IDs. Its displayed development example is for the first ID only. "
+          "Single-seed outcomes are preliminary.","",
           f"Source revision [{git('rev-parse','--short','HEAD')}]({BASE}/tree/{git('rev-parse','HEAD')}).",""])
     if not rows:
         card.append("Registered design, no trained weights yet.")

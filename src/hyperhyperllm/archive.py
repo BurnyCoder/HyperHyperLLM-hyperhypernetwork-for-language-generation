@@ -1,9 +1,13 @@
 """Publish the retrospective checks separately from the registered decisions."""
 from .study import RESULTS, read
+from .verification import findings, sensitivity as independent_sensitivity
 
 
 def evidence():
     """Use only the current results directory, including for private reproductions."""
+    if verified := findings():
+        return {**independent_sensitivity(), **verified}
+    # Compatibility for older snapshots with only file hashes.
     data = read(RESULTS / "archive-data.json", {})
     sensitivity = read(RESULTS / "archive-sensitivity.json")
     methods = read(RESULTS / "archive-methods.json")
@@ -18,7 +22,7 @@ def evidence():
     main = sensitivity["primary"]
     init = methods["initialization"]
     draws = sensitivity["resamples"]
-    return {
+    record = {
         "overlap": (
             f"No test story or complete test window duplicated a training item. "
             f"Of {test['stories']:,} test stories, {test['prefixes_seen_in_train']} shared their full opening "
@@ -49,17 +53,24 @@ def evidence():
             "File differences alone cannot identify which tensor values, if any, differed."
         ),
     }
+    return record
 
 
 def summary(record, root=""):
     """Keep the text and evidence links consistent across Markdown publications."""
     if not record:
         return ""
+    replay = (record["replay"] + f" [CPU replay]({root}reports/reviews/independent-study.md)"
+              if "replay" in record else "")
     return "\n\n".join([
         "### What the archived results establish",
-        record["overlap"] + f" [Data check]({root}reports/reviews/archive-data.md)",
-        record["selection"] + f" [Resampling results]({root}results/archive-sensitivity.json)",
-        record["starts"] + f" [Methods check]({root}reports/reviews/archive-methods.md)",
-        (f"These are exploratory checks of saved results. No model was run. "
-        f"[Independent review and limitations]({root}reports/reviews/archive-review.md)"),
+        record["overlap"] + (f" [Data check]({root}results/independent-prompt-overlap.json)"
+                             if replay else f" [Data check]({root}reports/reviews/archive-data.md)"),
+        record["selection"] + (f" [Resampling results]({root}results/independent-rate-sensitivity.json)"
+                               if replay else f" [Resampling results]({root}results/archive-sensitivity.json)"),
+        record["starts"] + (f" [Tensor comparisons]({root}results/independent-exports.json)"
+                            if replay else f" [Methods check]({root}reports/reviews/archive-methods.md)"),
+        *([replay] if replay else []),
+        (f"[Original archive checks]({root}reports/reviews/archive-review.md) · "
+         f"[Methods and limitations]({root}reports/reviews/archive-methods.md)"),
     ]) + "\n\n"

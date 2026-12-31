@@ -86,7 +86,7 @@ def baseline_summary(rows, comparisons, tuned=None):
                 f"to {sweep['lr']} lowered its loss from {rows['01']['eval']['nll']:.4f} to "
                 f"{sweep['eval']['nll']:.4f}, beating the baselines at their original 0.001 settings "
                 "(exploratory, scored on test). When the four primary arms later received equal development-set "
-                "learning-rate tuning, all three baselines again beat HyperHyperLLM.")
+                "learning-rate tuning, all three baselines again had lower mean loss on the same test stories.")
         else:
             result["reversal"] = (
                 f"On the first seed, raising HyperHyperLLM’s peak learning rate from {rows['01']['lr']} "
@@ -562,7 +562,8 @@ def ablation_note(rows, audit=None, preservation=None):
             f"collapsed language predictions (`NLL {min(chunk):.2f}` to `{max(chunk):.2f}`), while plain MSE (`23`) and "
             f"wider hidden width (`33`, `w=128`) beat variance-normalized MSE (`18`) at Stage 3. One candidate "
             f"explanation is that the shared `first`/`second` projections affect every chunk despite making up "
-            f"only {share:.1%} of the parameters. Their share of the loss depends on the errors and variances.")
+            f"only {share:.1%} of the inner generator’s parameters. Their share of the loss depends "
+            "on the errors and variances. This explanation was not tested in isolation.")
     bal = (audit or {}).get("v4_staged_lr", {}).get("s3_18_lr001_balanced")
     if bal:
         moves = ", ".join(f"{t['original_id']} `{t['rel_ppl_change']['delta']:+.1%}`" for t in bal["targets"])
@@ -689,8 +690,9 @@ def audit_bullets(audit):
             f"(seed {s3['seed']}) gave final perplexity changes of "
             + ", ".join(f"{t['original_id']} `{t['rel_ppl_change']['delta']:+.2%}` (upper `{t['rel_ppl_change']['high']:+.2%}`)"
                         for t in s3["targets"])
-            + f", verdict **{s3['verdict']}** under the +5% rule. Both stages changed rates and seeds "
-            "in this comparison. The cause of the improvement remains unresolved.")
+            + f", reported verdict **{s3['verdict']}** under the +5% rule. Both stages changed rates and "
+            "seeds, so this comparison does not isolate either effect. The per-story scores required "
+            "to check the reported bounds are missing.")
     v1b, off = audit.get("v1b_paradox_resolution") or {}, audit.get("offline") or {}
     if v1b.get("combined_12seed"):
         c001, c032 = v1b["combined_12seed"]["0.001"], v1b["combined_12seed"]["0.032"]
@@ -703,7 +705,8 @@ def audit_bullets(audit):
             init = (f"At step 0, `Direct · matched` transforms standardized Gaussian blocks by a 32×32 orthogonal "
                     f"matrix before scaling and centering (reported max FP32 error `{off['orthogonal_max_err']:.1e}` over seeds "
                     f"{off['seeds'][0]}–{off['seeds'][-1]}"
-                    + (f", determinant −1 on seed {', '.join(map(str, refl))}" if refl else "") + "). ")
+                    + (f", determinant near −1 on seed {', '.join(map(str, refl))}, consistent with "
+                       "a rotation composed with a reflection" if refl else "") + "). ")
         bis = ""
         if old and new:
             bis = (f" After 200 steps at 0.001 the gap was already present on seeds 0–11 (`{old['mean_direct_minus_matched']:+.4f}`, "
