@@ -35,6 +35,10 @@ build-backend = "uv_build"
 [project.scripts]
 hyperhyperllm = "hyperhyperllm.cli:main"
 
+[tool.pytest.ini_options]
+# Ignore scratch reproductions in tmp/ when collecting the tests in this checkout.
+testpaths = ["tests"]
+
 [[tool.uv.index]]
 name = "pytorch-cu132"
 url = "https://download.pytorch.org/whl/cu132"

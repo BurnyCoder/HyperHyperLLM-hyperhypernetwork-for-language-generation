@@ -110,9 +110,9 @@ class Generator(nn.Module):
 
         self.size = size
         self.codes = nn.Parameter(torch.randn(targets, math.ceil(size / chunk), CODE) * CODE_STD)
-        # SiLU(u) - SiLU(-u) = u. Paired orthogonal matrices therefore transport
-        # unit variance at initialization, then both halves optimize independently.
-        # Wider ablations use independent rotations for each 32-row block.
+        # SiLU(u) - SiLU(-u) = u. The default 64-hidden, 32-output map is
+        # orthogonal in exact arithmetic. Wider variants combine orthogonal
+        # blocks and need not be isometries. See reports/reviews/independent-architecture.md.
         def rotation():
             return nn.init.orthogonal_(torch.empty(CODE, CODE))
 

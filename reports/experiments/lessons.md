@@ -1,3 +1,7 @@
+## Scope of the historical observations below
+
+The [independent recalculation](../reviews/independent-scores.md) distinguishes results supported by per-story scores from effects reported only as summaries. The [supplementary calculations](../../results/independent-supplements.json) check the available seed contrasts, noise controls and throughput conversions. The early training panel, some dense swaps and the staged refit lack the underlying observations needed to verify their intervals or tests. References to passing a rule in those accounts describe the recorded bounds. The [input checks](../reviews/independent-inputs.md) also distinguish full duplicates from shorter shared passages.
+
 ## Lessons from the independent audit (17 December 2026)
 
 These notes preserve the historical [audit review](../reviews/13-independent-audit.md) and its [calculation script](../../scripts/audit_independent.py). For the registered comparisons see the [original protocol](../preregistration.md), [score archive](../../results/analysis.json) and [independent recalculation](../../results/archive-statistics.json).

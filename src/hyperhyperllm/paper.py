@@ -60,10 +60,10 @@ class _Page(Canvas):
         self.tuning = study.get("tuning") or {}
         self.audit = study.get("audit") or {}
         self.archive = study.get("archive") or {}
-        mandatory = [r for r in self.runs.values() if not r.get("large") and not r.get("tuning")
-                     and "check" not in r]
-        done = sum(r["status"] == "evaluated" for r in mandatory)
-        self.progress = f"{done} of {len(mandatory)} mandatory runs evaluated"
+        # Match the explorer's denominator, including amendments and triggered extensions.
+        scheduled = [r for r in self.runs.values() if not r.get("large") and r["status"] != "not needed"]
+        done = sum(r["status"] == "evaluated" for r in scheduled)
+        self.progress = f"{done} of {len(scheduled)} scheduled runs evaluated"
 
     def label(self, x, y, value, size=10, face="Sans", color=INK, width=None, right=False):
         """Fit dynamic fields in their own columns without covering adjacent text."""
@@ -120,7 +120,7 @@ def _chain(p, y):
     nodes = [
         ("01   /   G", "Hyperhypernetwork", "Prompt → all θ₂", TEAL),
         ("02   /   H", "Hypernetwork", "Generated θ₂ → all θ₃", PURPLE),
-        ("03   /   F", "Story decoder", "Generated θ₃ → words", ORANGE),
+        ("03   /   F", "Story decoder", "θ₃ + text → token scores", ORANGE),
     ]
     for i, (number, name, action, color) in enumerate(nodes):
         x = 48 + 181 * i
@@ -162,7 +162,7 @@ def _staged(p):
     targets = p.assignments.get("inner", {}).get("per_target", {})
     failed = all(p.preservation.get(rid, {}).get("low", 0) > .05 for rid in ("02", "06", "10"))
     if len(targets) == 3 and all(t["delta"] < 0 for t in targets.values()) and failed:
-        return ("Matching initial code draws lowered loss for each inner target (post hoc). "
+        return ("Matched codes gave lower loss for each inner target on average (post hoc). "
                 "At the registered 0.001 rate, the outer generator raised perplexity by more than 5% "
                 "for all three models.")
     return "A separate experiment tests whether reconstruction preserves predictive behavior."
@@ -226,9 +226,9 @@ def _intro(p):
                "weights as a function of its input [3]. Nesting generators has precedents in "
                "hyperhypernetworks [4, 17] and recursive classifier generation [5]. Schmidhuber’s "
                "fast weights [16] led to preliminary hierarchical fast-weight language models [6]. Here we "
-               "test two complete generations, including the word representations and final projection, "
+               "test two complete generations, including the token embeddings and final projection, "
                "under matched decoder size and story exposure. We make no priority claim for the broader idea.")
-    y = p.body(y + 8, "Our staged experiment fits known weights with layer-wise normalization [7]. "
+    y = p.body(y + 8, "Our staged experiment fits weights with per-tensor variance scaling [7]. "
                "Theta pretrains autoencoders on weights from many models [8, 9]. "
                "A close match between flattened parameters need not guarantee similar predictions. "
                "Conversely, neuron permutations can preserve behavior while changing a tensor [10]. "
@@ -250,7 +250,7 @@ def _methods(p):
     p.label(67, 190, "Gradient on θ₁  =  (∂θ₂ / ∂θ₁)ᵀ (∂θ₃ / ∂θ₂)ᵀ ∇θ₃ L", 11.5)
     p.body(225, "L is the mean negative log probability of valid continuation tokens. AdamW [27] updates "
            "θ₁. The generated tensors remain in the computation graph without separate optimizer "
-           "state [11]. Each chunked generator maps 32-wide embeddings through a 64-wide SiLU [26] "
+           "state [11]. In the primary model each generator maps 32-wide codes through a 64-wide SiLU [26] "
            "hidden layer to 32 outputs per index. The decoder has two blocks of width 64, four "
            "heads, rotary position encoding [22], RMS normalization [23] and GELU [24] feed-forward width 256 [2].")
     p.heading(318, "2.1    Conditioning frequency and controls")
@@ -472,7 +472,7 @@ def _start_sentence(p):
     if not all(v > 0 for v in gap):
         return ""
     bisect = ((getattr(p, "audit", None) or {}).get("v1b_paradox_resolution") or {}).get("bisect_200step") or {}
-    note = " (the early gap did not replicate at 200 steps on seeds 100–111, Appendix F.2)" if "s100_111_200step_lr001" in bisect else ""
+    note = " (the early gap did not replicate at 200 steps on fresh seeds 100–111, Appendix F.2)" if "s100_111_200step_lr001" in bisect else ""
     return (f"Starting weights alone moved direct decoders by {min(gap):.3f}–{max(gap):.3f} nats on each registered "
             f"seed at 0.001{note}. ")
 
@@ -492,7 +492,7 @@ def _tuned_sentence(p):
 
 
 def _tuning(p):
-    """Registered learning-rate amendment: selection on development stories, one test scoring."""
+    """Report development-based selection after the earlier test results were visible."""
     t = p.tuning
     if not t:
         return
@@ -501,7 +501,7 @@ def _tuning(p):
     y = p.body(100, "The four primary arms tried peak rates "
                f"{', '.join(f'{x:g}' for x in t['grid']['primary'])} on seeds 0–2. "
                "Selection used mean NLL on 512 development stories, favoring lower rates within 0.0001. "
-               f"Test scores were available but excluded from this rule [20, 21]. {grid_status(t['cells'])} "
+               f"Test losses never entered the selection rule [20, 21]. {grid_status(t['cells'])} "
                + ("Circles mark selections in this grid; squares mark selections after the extension in "
                   "Section 4.2, whose rates are shaded." if t.get("extension") else "Circles mark selected rates."),
                size=9.6)
@@ -575,7 +575,7 @@ def _tuning(p):
     end_y = p.body(y + 4, note, size=9.1)
     if end_y > 704:
         raise ValueError(f"Tuning page overflows into source link (y = {end_y:.0f})")
-    p.source(713, "Amendment   /   Grid, selection rule and predictions registered before training  ↗",
+    p.source(713, "Amendment   /   Grid and predictions registered before the new fits  ↗",
              REPO+"reports/amendment-tuning.md")
     p.showPage()
 
@@ -1052,11 +1052,12 @@ def _archive_checks(p):
     p.heading(76, "G    What changes under additional checks?")
     y = p.body(101, "We recalculated the registered comparisons from saved scores. The checks below "
                "are retrospective. They do not change the original test population or decision rule. "
-               "We used the CPU for data and statistical checks without running a model.", size=10)
+               "The data and statistical checks used CPU only." +
+               (" Appendix H describes the separate replay." if p.archive.get("replay") else ""), size=10)
     for key, title in (("seed", "Variation across stories and seeds"),
                        ("overlap", "Shared passages in training and evaluation"),
                        ("selection", "How stable was the choice of learning rate?"),
-                       ("starts", "Limits on matching the initial weights")):
+                       ("starts", "How closely did the starting weights match across learning rates?")):
         p.label(48, y + 15, title, 11, "Bold", TEAL)
         y = p.body(y + 34, p.archive[key], size=9.8)
     y = p.body(y+8, "Search decisions used development losses, but prior test results informed the follow-up "
@@ -1064,10 +1065,61 @@ def _archive_checks(p):
                "checkpoint outputs or establish performance on another domain.", size=9.8)
     if y > 632:
         raise ValueError(f"Archive appendix overflow at {y}")
-    p.source(654, "Verification procedures, limitations and linked evidence  ↗", REPO+"reports/reviews/archive-review.md")
-    p.source(672, "Data reconstruction and overlap definitions  ↗", REPO+"reports/reviews/archive-data.md")
+    p.source(654, "Verification procedures, limitations and linked evidence  ↗", REPO+"reports/reviews/independent-study.md")
+    p.source(672, "Data reconstruction and overlap definitions  ↗", REPO+"reports/reviews/independent-inputs.md")
     p.source(690, "Bouthillier et al. Accounting for Variance in Machine Learning Benchmarks  ↗", "https://arxiv.org/abs/2103.03098")
     p.source(708, "Dwork et al. Generalization in Adaptive Data Analysis and Holdout Reuse  ↗", "https://arxiv.org/abs/1506.02629")
+    p.showPage()
+
+
+def _initial_predictions(p):
+    """Keep the one-story CPU replay distinct from the original multi-seed test."""
+    if not p.archive.get("replay"):
+        return
+    inputs = read(RESULTS / "independent-inputs.json")
+    pred = read(RESULTS / "independent-initial-predictions.json")
+    threshold = p.tuning["hypotheses"]["H3"]
+    p.header("Appendix H   /   Independent verification")
+    p.heading(76, "H    What could we reproduce from primary records?")
+    y = p.body(101, "We checked these questions retrospectively, after publication. The original "
+               "decision rules and observations remain unchanged. No model was retrained.", size=10)
+    p.label(48, y+17, "Starting predictions across matched architectures", 11, "Bold", TEAL)
+    y = p.body(y+37, p.archive["replay"] + " We compared all decoder entries and vocabulary logits "
+               "at valid continuation positions using the archived step-zero weights.", size=9.8)
+    y += 14
+    for x, label in zip((48, 179, 330, 466), ("Runs", "Max |Δ weight|", "Max |Δ logit|", "Top changes")):
+        p.label(x, y, label, 9.2, "Bold", TEAL)
+    for c in pred["checks"]:
+        y += 15
+        p.label(48, y, f"{c['reference']} vs {c['control']}", 9.5)
+        p.label(179, y, f"{c['weights']['max_abs']:.4g}", 9.5)
+        p.label(330, y, f"{c['logits']['max_abs']:.4g}", 9.5)
+        p.label(466, y, f"{c['top_changes']} / {c['targets']}", 9.5)
+    y = p.body(y+23, "A top change means a different highest-scoring token. The original GPU "
+               "development losses differed slightly between architectures. This CPU check does "
+               "not identify the cause of those differences.", size=9.8)
+    p.label(48, y+15, "Sensitivity to shared training passages", 11, "Bold", TEAL)
+    spans = inputs["corpus"]["shared_spans"]
+    estimates = " ".join(
+        f"Excluding {r['test']} test stories with a shared span of {width} tokens left a gap of "
+        f"{r['mean_nll_difference']:+.6f} nats per target." for width, r in spans.items())
+    y = p.body(y+34, "We rebuilt the tokenizer and all windows from the pinned source. " + estimates +
+               " These separate exclusions use ordinary tokens anywhere in a story, without special "
+               "markers. Appendix G also considers identical openings. Neither test establishes memorization.", size=9.8)
+    p.label(48, y+15, "Decision thresholds and missing evidence", 11, "Bold", TEAL)
+    y = p.body(y+34, f"The midpoint computed from the full reference losses for H3 is "
+               f"{threshold['threshold']:.9f}. The amendment printed 2.6743. The tuned direct loss "
+               f"of {threshold['direct_tuned']:.6f} meets both thresholds. This arithmetic does not "
+               "identify a cause. For the later exploratory staged refit, only summary intervals "
+               "survive. Its preservation decision agrees with the reported bounds, but the paired "
+               "intervals could not be independently reproduced.", size=9.8)
+    if y > 640:
+        raise ValueError(f"Independent verification overflows at {y}")
+    for i, (title, slug) in enumerate((("Review, protocol and checkpoint evidence", "study"),
+                                      ("Architecture and training checks", "architecture"),
+                                      ("Data reconstruction, timing and selection", "inputs"),
+                                      ("Independent scores and interval calculations", "scores"))):
+        p.source(654+18*i, title+"  ↗", REPO+f"reports/reviews/independent-{slug}.md")
     p.showPage()
 
 
@@ -1232,7 +1284,7 @@ def _graphic(study, poster):
                "next-token predictions. A dash indicates missing evidence. See the paper for "
                "the learning-rate sweep and comparisons across training seeds.",
                size=9, face="Sans", color=MUTED)
-        p.heading(811, "03    Development loss by training update")
+        p.heading(811, "03    Development loss by update on the first 32 stories")
         _curve(p, 830, 76)
         p.label(48, 932, BYLINE, 9.5, color=MUTED)
     p.block(0, p.height-35, 612, 35, INK)
@@ -1252,7 +1304,7 @@ def render(study):
     Path("docs").mkdir(exist_ok=True)
     p = _Page("reports/paper.pdf", 792, study)
     for section in (_intro, _methods, _protocol, _main_results, _tuning, _extension, _results, _samples, _appendix,
-                    _estimates, _interventions, _controls, _assignment_results, _audit_appendix, _verification, _archive_checks, _discussion, _references):
+                    _estimates, _interventions, _controls, _assignment_results, _audit_appendix, _verification, _archive_checks, _initial_predictions, _discussion, _references):
         section(p)
     p.save()
     _graphic(study, True)

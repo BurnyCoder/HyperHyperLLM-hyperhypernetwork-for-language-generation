@@ -139,7 +139,7 @@ def test_rendered_paper_zero_bbox_overlaps_and_footer_collisions():
                     if not txt:
                         continue
                     x0, y0, x1, y1 = ln["bbox"]
-                    if y1 > 736 and y0 < 746 and "81 of 81" not in txt:
+                    if y1 > 736 and y0 < 746:
                         footer_hits.append((pno, round(y0, 1), round(y1, 1), txt[:40]))
                     lines.append((x0, y0, x1, y1, txt))
             for i, (x0, y0, x1, y1, t1) in enumerate(lines):

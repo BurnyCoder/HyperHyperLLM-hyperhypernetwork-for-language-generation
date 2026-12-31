@@ -1,0 +1,41 @@
+{
+  "status": "post hoc sensitivity, conditional on the fitted checkpoints and retained stories",
+  "numerator": "two generators minus one generator, continuation loss in nats",
+  "pairs": [
+    [
+      "01",
+      "04"
+    ],
+    [
+      "05",
+      "08"
+    ],
+    [
+      "09",
+      "12"
+    ]
+  ],
+  "span_tokens": 32,
+  "rng": "PCG64",
+  "seed": 20261217,
+  "draws": 10000,
+  "test_stories": 2048,
+  "matching_prompt_including_bos": 79,
+  "matching_ordinary_span": 102,
+  "intersection": 70,
+  "excluded_union": 111,
+  "retained": {
+    "stories": 1937,
+    "targets": 185613,
+    "seed_nll_differences": [
+      0.036530464908532484,
+      0.054801213203787655,
+      0.04384278135346947
+    ],
+    "mean_nll_difference": 0.0450581531552632,
+    "paired_story_ci95": [
+      0.042969267617419135,
+      0.047155032175987065
+    ]
+  }
+}

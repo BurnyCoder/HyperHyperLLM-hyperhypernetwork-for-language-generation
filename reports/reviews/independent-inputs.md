@@ -18,7 +18,7 @@ We refitted [byte-level byte pair encoding](https://huggingface.co/docs/tokenize
 
 ## What the overlap checks establish
 
-For full stories and decoded windows we checked exact normalized uniqueness across all splits. We independently indexed every distinct contiguous five-word sequence from the held-out texts. Words are whitespace-separated, with punctuation retained. We counted shared sequences and divided by the size of the union, the [Jaccard index](https://aclanthology.org/2022.acl-long.577.pdf#page=5). This checks all pairs involving development or test data at the registered threshold. Near matches within training alone were outside that rule.
+For full stories and decoded windows we checked exact normalized uniqueness across all splits. We independently indexed every distinct contiguous five-word sequence from the held-out texts. Words are whitespace-separated, with punctuation retained. We counted shared sequences and divided by the size of the union, the [Jaccard index](https://aclanthology.org/2022.acl-long.577.pdf#page=4). This checks all pairs involving development or test data at the registered threshold. Near matches within training alone were outside that rule.
 
 | Representation | Unique texts | Training to held-out pairs at ≥0.8 | Pairs within or across held-out splits at ≥0.8 |
 |---|---:|---:|---:|
