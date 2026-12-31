@@ -10,6 +10,36 @@ The [paired story intervals](../results/analysis.json) hold the fitted models fi
 
 The [learning-rate sensitivity runs](../reports/reviews/10-sensitivity.md) changed only the two-generator models on seed 0. The [prompt model at 0.002](../results/14/eval.json) beat the three primary baselines at their original 0.001 settings. In the [equal tuning amendment](../reports/amendment-tuning.md) and [grid extension](../reports/amendment-tuning-extension.md), one generator and both direct Transformers again had lower loss across all three seeds. Check the [recomputed contrasts](../results/archive-statistics.json). Historical accounts include the [independent scientific audit](../reports/reviews/16-independent-audit.md), the [CPU-only fact-check](../reports/reviews/17-independent-fact-check.md) and the [publication review](../reports/reviews/12-publication.md).
 
+## Independent CPU checks
+
+The [independent review](../reports/reviews/independent-study.md) starts from the protocols, saved scores and training logs. Use a clean clone because the commands regenerate tracked outputs. In PowerShell, [hide CUDA devices](https://docs.pytorch.org/docs/stable/cuda_environment_variables.html) before starting Python. The locked PyTorch package can run these checks on CPU.
+
+```powershell
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$env:HIP_VISIBLE_DEVICES = '-1'
+$env:HH_RESULTS = 'results'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MPLBACKEND = 'Agg'
+uv sync --frozen
+uv run --no-sync python scripts/check_study_training.py
+uv run --no-sync python scripts/check_study_scores.py
+uv run --no-sync python scripts/check_rate_sensitivity.py
+uv run --no-sync hyperhyperllm report
+```
+
+The first three scripts check [training records](../results/independent-training.json), reconstruct [losses, contrasts and intervals](../reports/reviews/independent-scores.md) and repeat [development-set resampling](../results/independent-rate-sensitivity.json). The last command builds the publications from saved evidence, including the records below. It runs no model. The score files do not contain individual token probabilities. Some exploratory comparisons retain only summaries.
+
+### Checks needing additional files
+
+Set `HH_HOME` to the study directory containing the original `data` and `checkpoints` folders. Each command below has separate prerequisites.
+
+- [Input reconstruction](../scripts/check_study_inputs.py) needs the full Git history, local split files and the [pinned shards](../results/data.json) in `TINYSTORIES_DIR/<revision>/data/`. Run `uv run --no-sync python scripts/check_study_inputs.py` to rebuild the tokenizer and windows and check chronology and selection.
+- [Prompt exclusion](../scripts/check_prompt_overlap.py) needs the original token windows. Run `uv run --no-sync python scripts/check_prompt_overlap.py` to repeat the post hoc overlap analysis.
+- [Export verification](../scripts/check_study_exports.py) requires Hub access, the original tokenizer and development split, and local initial checkpoints including files absent from the public release. Run `uv run --no-sync python scripts/check_study_exports.py` to compare the pinned release manifest, examples and starting tensors.
+- **Optional CPU inference** uses the [specified initial checkpoints](../reports/reviews/initialization-protocol.md) and the first development story. Run `uv run --no-sync python scripts/check_initial_predictions.py` only for that comparison. The [recorded logits comparison](../results/independent-initial-predictions.json) cannot validate trained predictions.
+
+After updating any of these records, run `uv run --no-sync hyperhyperllm report` again. The earlier workflow below remains available for comparison.
+
 ## Reproduce the archived analysis on CPU
 
 Use a dedicated clean checkout and a fresh PowerShell session. [Hide all CUDA devices](https://docs.pytorch.org/docs/2.16/cuda_environment_variables.html) before running Python. Install the locked environment once if necessary with `uv sync --frozen`. The [`--no-sync` option](https://docs.astral.sh/uv/concepts/projects/sync/) reuses that environment.

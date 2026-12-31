@@ -1,5 +1,7 @@
 # Post hoc registration · Extending the learning-rate grid upward
 
+> **Reader note · 1 January 2027.** The [repeat comparisons](reviews/independent-architecture.md#prediction-and-optimization) show matching checkpoint digests for the particular reruns in the earlier amendment. They do not establish bitwise reproducibility for the extension. [Across rates](../results/independent-exports.json), some initial tensor values differed within the same architecture and seed. The [selection record](reviews/independent-inputs.md#learning-rate-selection) shows which second doublings were needed. An interior choice identifies the best tested rate under the selection rule and leaves the continuous optimum unknown.
+
 17 December 2026 · HyperHyperLLM · Libor “Burny” Burian · Hypercurious Lab
 
 **Registered after the [equal learning-rate tuning](amendment-tuning.md) (runs 82–146) was analysed and before training runs 147–170.** That amendment and its verdicts stay in force. Its rule said a selection on the grid edge is reported and “no runs are added”. Everything here is a second, separately reported analysis. It does not revise H1–H3 or the tuned contrasts registered there.

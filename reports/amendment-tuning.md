@@ -1,5 +1,9 @@
 # Post hoc registration · Equal learning-rate tuning
 
+> **Reader note · 1 January 2027.** The [development score for the first prompt fit](../results/01/dev.json) predates this amendment. The [training chronology](reviews/independent-inputs.md#registration-and-test-reuse) places the new fits after it. The [initialization test](https://github.com/BurnyCoder/HyperHyperLLM-hyperhypernetwork-for-language-generation/blob/4e48791be820559e1e063ed136440e267db11d2c/tests/test_tuning.py#L50-L60) covers selected fresh CPU starts. A [comparison of saved tensors](reviews/independent-study.md#what-matched-at-initialization) found small differences across some rates despite equal initial development metrics.
+>
+> The printed H3 threshold differs from the rounded midpoint of the unrounded reference means. The [recalculation](reviews/independent-scores.md#development-selection) meets both thresholds. H3 measures gap closure and cannot identify how much optimization caused. The [dense step-size example](reviews/independent-architecture.md#prediction-and-optimization) holds the hidden state fixed and assumes a bound on each projection update.
+
 17 December 2026 · HyperHyperLLM · Libor “Burny” Burian · Hypercurious Lab
 
 **Registered after all 82 original runs were scored and before training runs 82–146.** The [original preregistration](preregistration.md), [initialization amendment](amendment-initialization.md), [run ledger](runs.md), checkpoints and verdicts stay in force. This amendment adds one question and keeps its answer separate from the registered result. The registered verdict, “two generators had higher loss than one at peak learning rate 0.001”, is not revised by anything below.
