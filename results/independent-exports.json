@@ -1,0 +1,853 @@
+{
+  "counts": {
+    "runs": 164,
+    "hub_files": 517,
+    "examples": 591,
+    "training_examples": 328
+  },
+  "revision": "12dbfe20ad64065572e48d2376dd5e788c4e3424",
+  "checked_start_files": {
+    "f7f9a60ab6ba5a9d425065ecc47c2d64532760f791bc209fe8498c3135e6143a": "03",
+    "8fbd223b417e1f22be28973ebdfb6c39400c55503fa3154329e08bc94ebcf016": "109",
+    "51dc0805635ecc94d679271a6ecfc9622fd0001f879ecf218eca0354a15c1e32": "04",
+    "7dce0b281e0d0b93e69ec9153a01f1803531abd38507ecc482e2708c4707c0ae": "107",
+    "14f7de69c89dc2f02172e803d34ebb1a7d99cc8f2180f9ef6812125d04a9d3b6": "07",
+    "ac8db9eff44cb69906cdcc61ffdb12e507ef03c2442c5b77cca98fdea52039db": "101",
+    "56992d9c4d25bc3ef4820c4c048f792e95cbe79b772582066ea772ef5137809b": "08",
+    "d1e6c6012365b7e8be44e746e197ef434f4adaab871f9099b9bf1e8df77f26f9": "111",
+    "15b092a50bb2e1ed570491c739eb9eea4535f1acd01d3e3f8fc89e8bd408fc19": "12",
+    "6d1a14300678760e06a1adcfc55330ec02eefbbb5ed1aad867cb49599e5995b5": "103",
+    "3c3f92107518ae1efdb193c4a41633319a4eadd4de5417e5af8e8b2962ec6ee9": "11",
+    "d650b250ae2f13db5d673c580870cd7b1ea7b5e795355138482880ac140cc40c": "105",
+    "8491d3cdf015f23e2cfa3cf116cc9b56655b93a223cbd191e1a5a1d87fb4ebd1": "53",
+    "c4ada0b1d67e9627aa525062a71681cbf4c29c7aac64d2aa8a6446950b6fa1b8": "131"
+  },
+  "comparisons": [
+    {
+      "base": "01",
+      "run": "106",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "01",
+      "run": "118",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "01",
+      "run": "13",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "01",
+      "run": "14",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "01",
+      "run": "82",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "01",
+      "run": "94",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "108",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "120",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "146",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "148",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "160",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "84",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "02",
+      "run": "96",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "03",
+      "run": "109",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 138,
+          "size": 229696,
+          "max_abs": 4.470348358154297e-08
+        }
+      }
+    },
+    {
+      "base": "03",
+      "run": "121",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 138,
+          "size": 229696,
+          "max_abs": 4.470348358154297e-08
+        }
+      }
+    },
+    {
+      "base": "03",
+      "run": "149",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 138,
+          "size": 229696,
+          "max_abs": 4.470348358154297e-08
+        }
+      }
+    },
+    {
+      "base": "03",
+      "run": "85",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 138,
+          "size": 229696,
+          "max_abs": 4.470348358154297e-08
+        }
+      }
+    },
+    {
+      "base": "03",
+      "run": "97",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 138,
+          "size": 229696,
+          "max_abs": 4.470348358154297e-08
+        }
+      }
+    },
+    {
+      "base": "04",
+      "run": "107",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "04",
+      "run": "119",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "04",
+      "run": "147",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "04",
+      "run": "83",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "04",
+      "run": "95",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "05",
+      "run": "110",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "05",
+      "run": "122",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "05",
+      "run": "86",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "05",
+      "run": "98",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "100",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "112",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "124",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "151",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "163",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "06",
+      "run": "88",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "07",
+      "run": "101",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 52,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "07",
+      "run": "113",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 52,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "07",
+      "run": "125",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 52,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "07",
+      "run": "152",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 52,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "07",
+      "run": "89",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 52,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "08",
+      "run": "111",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 4,
+          "size": 229696,
+          "max_abs": 7.450580596923828e-09
+        }
+      }
+    },
+    {
+      "base": "08",
+      "run": "123",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 4,
+          "size": 229696,
+          "max_abs": 7.450580596923828e-09
+        }
+      }
+    },
+    {
+      "base": "08",
+      "run": "150",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 4,
+          "size": 229696,
+          "max_abs": 7.450580596923828e-09
+        }
+      }
+    },
+    {
+      "base": "08",
+      "run": "87",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 4,
+          "size": 229696,
+          "max_abs": 7.450580596923828e-09
+        }
+      }
+    },
+    {
+      "base": "08",
+      "run": "99",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 4,
+          "size": 229696,
+          "max_abs": 7.450580596923828e-09
+        }
+      }
+    },
+    {
+      "base": "09",
+      "run": "102",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "09",
+      "run": "114",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "09",
+      "run": "126",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "09",
+      "run": "90",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "104",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "116",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "128",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "154",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "166",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "10",
+      "run": "92",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "12",
+      "run": "103",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 15,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "12",
+      "run": "115",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 15,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "12",
+      "run": "127",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 15,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "12",
+      "run": "153",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 15,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "12",
+      "run": "91",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 15,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "11",
+      "run": "105",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 65,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "11",
+      "run": "117",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 65,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "11",
+      "run": "129",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 65,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "11",
+      "run": "155",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 65,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "11",
+      "run": "93",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "direct": {
+          "changed": 65,
+          "size": 229696,
+          "max_abs": 2.9802322387695312e-08
+        }
+      }
+    },
+    {
+      "base": "52",
+      "run": "130",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "52",
+      "run": "132",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "52",
+      "run": "134",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "52",
+      "run": "136",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "52",
+      "run": "58",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "52",
+      "run": "59",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "53",
+      "run": "131",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "53",
+      "run": "133",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "53",
+      "run": "135",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "53",
+      "run": "137",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "53",
+      "run": "156",
+      "file_differs": true,
+      "step_zero_dev_equal": true,
+      "tensors": {
+        "root.codes": {
+          "changed": 30,
+          "size": 229696,
+          "max_abs": 1.4901161193847656e-08
+        }
+      }
+    },
+    {
+      "base": "68",
+      "run": "138",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "68",
+      "run": "140",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "68",
+      "run": "142",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "68",
+      "run": "144",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "68",
+      "run": "157",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "68",
+      "run": "169",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "139",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "141",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "143",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "145",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "158",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "69",
+      "run": "170",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "60",
+      "run": "66",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    },
+    {
+      "base": "60",
+      "run": "67",
+      "file_differs": false,
+      "step_zero_dev_equal": true,
+      "tensors": {}
+    }
+  ]
+}
