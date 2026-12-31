@@ -23,7 +23,7 @@ def test_distinguish_small_numeric_changes_from_serialization(tmp_path):
 
 
 def test_pair_only_comparable_arms():
-    base = dict(mode="direct", seed=1, levels=0, id="06", lr=.001)
+    base = {"mode": "direct", "seed": 1, "levels": 0, "id": "06", "lr": .001}
     assert group_key(base) == group_key(dict(base, lr=.004, id="99", tuning="primary"))
     assert group_key(base) != group_key(dict(base, matched=True))
     assert group_key(base) != group_key(dict(base, seed=2))

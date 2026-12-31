@@ -41,8 +41,8 @@ def compare(a, b):
             require(x.shape == y.shape and x.dtype == y.dtype, (b, key))
             if not np.array_equal(x, y):
                 require(np.isfinite(x).all() and np.isfinite(y).all(), (b, key))
-                changed[key] = dict(changed=int(np.count_nonzero(x != y)), size=x.size,
-                                    max_abs=float(np.max(np.abs(x.astype(float) - y))))
+                changed[key] = {"changed": int(np.count_nonzero(x != y)), "size": x.size,
+                                    "max_abs": float(np.max(np.abs(x.astype(float) - y)))}
     return changed
 
 
@@ -78,7 +78,7 @@ def check_records():
     saved = {p.parent.name: read(p) for p in RESULTS.glob("*/train.json") if p.parent.name != "audit"}
     design = {r["id"]: r for r in read(Path("design.json"))["runs"]}
     files = hub_manifest()
-    counts = dict(runs=len(saved), hub_files=len(files), examples=0, training_examples=0)
+    counts = {"runs": len(saved), "hub_files": len(files), "examples": 0, "training_examples": 0}
     groups = {}
     for rid, tr in sorted(saved.items()):
         cfg = design[rid]
@@ -134,9 +134,9 @@ def check_records():
                 differences = differences_by_pair[pair]
             metrics = ("dev_loss", "dev_accuracy")
             equal = all(a["history"][0][k] == b["history"][0][k] for k in metrics)
-            comparisons.append(dict(base=base, run=rid, file_differs=different,
-                                    step_zero_dev_equal=equal, tensors=differences))
-    return dict(counts=counts, revision=REVISION, checked_start_files=verified, comparisons=comparisons)
+            comparisons.append({"base": base, "run": rid, "file_differs": different,
+                                    "step_zero_dev_equal": equal, "tensors": differences})
+    return {"counts": counts, "revision": REVISION, "checked_start_files": verified, "comparisons": comparisons}
 
 
 if __name__ == "__main__":

@@ -15,9 +15,9 @@ def compare(reference, candidate):
     error = (reference.double() - candidate.double()).abs()
     if not torch.isfinite(error).all():
         raise ValueError("Nonfinite initial predictions")
-    return dict(max_abs=error.max().item(), unequal=int(error.count_nonzero()),
-                outside_tolerance=int((error > 2e-5 + 2e-5 * reference.double().abs()).sum()),
-                total=error.numel())
+    return {"max_abs": error.max().item(), "unequal": int(error.count_nonzero()),
+                "outside_tolerance": int((error > 2e-5 + 2e-5 * reference.double().abs()).sum()),
+                "total": error.numel()}
 
 
 def predict(rid, story):
@@ -40,10 +40,10 @@ def main():
         for rid in (one, matched):
             candidate, scores = predict(rid, story)
             changes = int((scores.argmax(-1) != logits.argmax(-1)).sum())
-            checks.append(dict(reference=primary, control=rid, weights=compare(weights, candidate),
-                               logits=compare(logits, scores), top_changes=changes, targets=len(scores)))
-    result = dict(device="cpu", dtype=str(logits.dtype), torch=str(torch.__version__),
-                  dev_index=0, atol=2e-5, rtol=2e-5, checks=checks)
+            checks.append({"reference": primary, "control": rid, "weights": compare(weights, candidate),
+                               "logits": compare(logits, scores), "top_changes": changes, "targets": len(scores)})
+    result = {"device": "cpu", "dtype": str(logits.dtype), "torch": str(torch.__version__),
+                  "dev_index": 0, "atol": 2e-5, "rtol": 2e-5, "checks": checks}
     save(RESULTS / "independent-initial-predictions.json", result)
     print(result)
 
