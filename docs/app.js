@@ -62,7 +62,7 @@ for (const key of ["status", "seed", "search", "method", "metric"]) $(key).oninp
 // Connect the recorded observations on a linear scale. Keep their exact step positions.
 function chart(host, history = [], metric = "loss") {
   const points = history.filter(p => finite(p.step));
-  const series = [[metric, "Training", "#006f65"], ["dev_" + metric, "Development", "#ba4928"]];
+  const series = [[metric, "Training", "#006f65"], ["dev_" + metric, "Development panel", "#ba4928"]];
   const values = points.flatMap(p => series.map(([key]) => p[key])).filter(finite);
   if (!values.length) {
     host.replaceChildren(empty("No " + metric + " trace recorded."));
@@ -92,7 +92,9 @@ function chart(host, history = [], metric = "loss") {
     svg.append(svgEl("text", { x:x(step), y:195, "text-anchor":"middle", fill:"currentColor" }, number(step)));
   }
   const keyBar = node("div", null, "key");
-  keyBar.append(node("span", metric[0].toUpperCase()+metric.slice(1).replaceAll("_", " ")+" by step"));
+  const title = ({grad:"Gradient norm before clipping", tps:"Cumulative tokens/s",
+    weights_per_second:"Cumulative weights/s"})[metric] || metric[0].toUpperCase()+metric.slice(1);
+  keyBar.append(node("span", title+" by step"));
   for (const [key, name, color] of series) {
     // train.py duplicates the initial development measurement in the training fields.
     const valid = points.filter(p => finite(p[key]) &&
@@ -156,12 +158,15 @@ function runDetail(run) {
     const metric = node("select");
     metric.setAttribute("aria-label", "Training trace");
     for (const m of ["loss", "accuracy", "grad", "tps", "weights_per_second"]) {
-      if (t.history?.some(p => finite(p[m]))) metric.add(new Option(({loss:"Loss",accuracy:"Accuracy",grad:"Gradient norm",tps:"Tokens / second",weights_per_second:"Weights / second"})[m],m));
+      if (t.history?.some(p => finite(p[m]))) metric.add(new Option(({loss:"Loss",accuracy:"Accuracy",grad:"Gradient norm before clipping",tps:"Tokens / second",weights_per_second:"Weights / second"})[m],m));
     }
     metric.onchange = () => chart(plot, t.history, metric.value);
     if (metric.options.length) {
       host.append(metric, plot);
       metric.onchange();
+      host.append(node("p", run.mode === "staged"
+        ? "The objective measures reconstruction of the target weights before the update. It does not measure language loss."
+        : "Training loss and accuracy use the batch before each update. Development points use the first 32 stories at initialization and after selected updates. Rate selection uses the full development split.", "small"));
     }
   } else {
     host.append(empty(run.status === "failed" ? "Training failed. No training summary is available." : "No recorded training measurements yet."));
@@ -331,7 +336,7 @@ function effectCards(contrasts) {
       interval.style.width = pos(c.high) - pos(c.low) + "%";
       center.style.left = pos(c.delta) + "%";
       line.append(interval, center);
-      card.append(line, node("div","Δ " + number(c.delta,5) + " · 95% interval [" + number(c.low,5) + ", " + number(c.high,5) + "] · center line at zero", "small"));
+      card.append(line, node("div","Δ " + number(c.delta,5) + " · 95% story interval [" + number(c.low,5) + ", " + number(c.high,5) + "] · center line at zero", "small"));
     }
     if (c.seeds?.length) {
       const differences = c.seeds.map((s, i) => "Seed " + s + "  " + number(c.values[i], 5));
@@ -498,10 +503,18 @@ async function loadStudy() {
     if (!Array.isArray(data.runs)) throw new Error("Missing run records");
     if (study && study.updated === data.updated) return;
     study = data;
-    for (const key of ["overlap", "selection", "starts", "seed"]) {
+    for (const key of ["overlap", "selection", "starts", "seed", "replay"]) {
       $("archive-" + key).textContent = study.archive?.[key] || "";
     }
     $("archive").hidden = !study.archive?.overlap;
+    const refit = study.audit?.v4b_staged_e2e?.stage3;
+    const targets = refit?.targets || [];
+    $("refit-result").textContent = targets.length
+      ? "at " + refit.lr + ", the reported perplexity changes were " +
+        targets.map(t => "#" + t.original_id + " " + pct(t.rel_ppl_change.delta)).join(", ") +
+        ". " + targets.filter(t => t.rel_ppl_change.high <= .05).length + " of " + targets.length +
+        " reported upper bounds met the +5% limit."
+      : "the target-level bounds are unavailable.";
     const order = study.order || [];
     function rank(r) {
       const n = order.indexOf(r.large && order.includes("L") ? "L" : r.id);
@@ -550,7 +563,7 @@ async function monitor() {
     $("live-title").textContent = "#" + event.id + " · " + event.name + " · " + number(event.step) + " / " + number(event.updates) + (evaluating ? " evaluations" : " training steps");
     $("live-progress").max = event.updates || 1;
     $("live-progress").value = event.step || 0;
-    const values = [["Loss",number(event.loss,5)],["Accuracy",pct(event.accuracy)],["Dev. loss",number(event.dev_loss,5)],["Dev. accuracy",pct(event.dev_accuracy)],["Gradient norm",number(event.grad)],["Tokens / second",number(event.tps,1)],["Elapsed",duration(event.elapsed)],["Remaining",duration(event.eta)],...hardware(event.hardware)];
+    const values = [["Loss",number(event.loss,5)],["Accuracy",pct(event.accuracy)],["Dev. loss",number(event.dev_loss,5)],["Dev. accuracy",pct(event.dev_accuracy)],["Gradient norm before clipping",number(event.grad)],["Tokens / second",number(event.tps,1)],["Elapsed",duration(event.elapsed)],["Remaining",duration(event.eta)],...hardware(event.hardware)];
     if (finite(event.weights_per_second)) values[5] = ["Weights / second", number(event.weights_per_second,1)];
     $("live-values").replaceChildren(...measures(evaluating ? values.filter(([,v]) => v !== "—") : values).children);
     $("live-chart").hidden = evaluating;
