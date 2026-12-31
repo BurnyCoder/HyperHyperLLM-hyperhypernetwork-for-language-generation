@@ -1,29 +1,41 @@
 """Thin command wrapper. Run from the repository root with uv."""
 import argparse
-from functools import partial
-from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import logging
-from pathlib import Path
 import sys
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
-from .study import RUNS, DATA, RESULTS, ORDER, LOGS, ROOT, save, read
+from .study import DATA, LOGS, ORDER, RESULTS, ROOT, RUNS, read, save
 
 
-def dashboard(port):
-    """Expose the static site and one sanitized live feed only on localhost."""
+def dashboard_server(port):
+    """Expose the static site and one local event feed only on loopback."""
     class Local(SimpleHTTPRequestHandler):
+        # Persistent connections keep large snapshot transfers separate from socket
+        # teardown. Each response needs its exact byte length, including live events.
+        # https://docs.python.org/3.12/library/http.server.html#http.server.BaseHTTPRequestHandler.protocol_version
+        protocol_version = "HTTP/1.1"
+
         def do_GET(self):
             if self.path.split("?")[0]=="/live.json":
                 content=(LOGS/"live.json").read_bytes() if (LOGS/"live.json").exists() else b"{}"
                 self.send_response(200)
                 self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length", str(len(content)))
                 self.send_header("Cache-Control","no-store")
                 self.end_headers()
                 self.wfile.write(content)
             else:
                 super().do_GET()
-    print(f"Local dashboard http://127.0.0.1:{port}/",flush=True)
-    ThreadingHTTPServer(("127.0.0.1",port),partial(Local,directory=str(ROOT/"docs"))).serve_forever()
+    return ThreadingHTTPServer(("127.0.0.1", port), partial(Local, directory=str(ROOT / "docs")))
+
+
+def dashboard(port):
+    """Close the listening socket when the dashboard stops."""
+    with dashboard_server(port) as server:
+        print(f"Local dashboard http://127.0.0.1:{server.server_port}/", flush=True)
+        server.serve_forever()
 
 
 def resolve(args):
@@ -52,6 +64,7 @@ def main():
         if sys.argv[1:2] in (["report"], ["status"], ["dashboard"]):
             return sys.__excepthook__(kind, error, tb)
         import traceback
+
         from .runtime import log
         log("".join(traceback.format_exception(kind,error,tb)))
     sys.excepthook=record_exception
@@ -98,8 +111,8 @@ def main():
         from .release import publish
         publish(a.run)
     elif a.command=="generate":
-        from .networks import load,complete
         from .data import encode
+        from .networks import complete, load
         r=read(a.folder/"run.json") if a.folder else resolve(a)
         root=a.folder or DATA
         net=load(r,folder=a.folder)
